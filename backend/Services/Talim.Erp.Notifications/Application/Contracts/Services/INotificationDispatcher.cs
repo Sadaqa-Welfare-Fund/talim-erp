@@ -1,0 +1,8 @@
+namespace Talim.Erp.Notifications.Application.Contracts.Services;
+
+public interface INotificationDispatcher
+{
+    Task<int> DispatchPendingAsync(CancellationToken cancellationToken = default);
+}
+
+

@@ -1,0 +1,62 @@
+{
+  "realm": "talim.erp",
+  "enabled": true,
+  "displayName": "Talim.Erp",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "Identity.Admin",
+        "description": "Grants access to the Identity module admin endpoints (GET /api/identity/users)."
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "erp-portal",
+      "name": "Talim.Erp ERP Portal",
+      "description": "Confidential client for the Nuxt SSR frontend. Its service account backs the Identity module's Admin API access (KeycloakUserSyncJob). Same client in dev and prod.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "**********",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "redirectUris": [
+        "https://erp.talim.org.au/*",
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "https://erp.talim.org.au",
+        "http://localhost:3000"
+      ],
+      "protocolMappers": [
+        {
+          "name": "erp-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "erp-portal",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "talim.erp-public",
+      "name": "Talim.Erp Main Website (SPA)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:7002/*", "https://localhost:7002/*", "http://localhost:5174/*", "https://localhost:5174/*"],
+      "webOrigins": ["+"]
+    }
+  ]
+}

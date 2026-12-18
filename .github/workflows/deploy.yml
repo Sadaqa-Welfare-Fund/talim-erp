@@ -1,0 +1,146 @@
+name: deploy
+
+# Push-to-main deploys, deliberately simple: build both images into the
+# shared registry (acrqllh6xdiuwqkq, Sadaqa's), deploy via the Bicep
+# templates in infra/apps/, verify the revision actually serves. No staging,
+# no release train, no sign-off -- this app has no users yet. Graduate to
+# the sadaqa_erp release pipeline shape when it does.
+#
+# Ordering: backend deploys before frontend, always -- same rule as Sadaqa
+# (a frontend-first deploy against a not-yet-live API crashed production
+# there on 2026-07-10).
+#
+# Auth: Azure OIDC federated credential on the shared GitHub deploy app
+# registration, subject repo:Sadaqa-Welfare-Fund/talim-erp:ref:refs/heads/main.
+# The principal is Contributor on rg-talim-erp and AcrPush on the registry.
+#
+# Repository variables required: AZURE_CLIENT_ID, AZURE_TENANT_ID,
+# AZURE_SUBSCRIPTION_ID, TALIM_GATEWAY_URL, TALIM_FRONTEND_ORIGIN.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-talim-erp
+  ACR_NAME: acrqllh6xdiuwqkq
+  ACR_LOGIN_SERVER: acrqllh6xdiuwqkq.azurecr.io
+
+jobs:
+  deploy-backend:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_REPO: talim-apigateway
+      CONTAINER_APP: talim-apigateway
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build + push gateway image
+        run: |
+          az acr build \
+            --registry "$ACR_NAME" \
+            --image "$IMAGE_REPO:${{ github.sha }}" \
+            --file backend/Dockerfile \
+            backend
+
+      - name: Deploy via Bicep
+        run: |
+          az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/apps/gateway.bicep \
+            --parameters image="$ACR_LOGIN_SERVER/$IMAGE_REPO:${{ github.sha }}" \
+            --parameters corsWebOrigin="${{ vars.TALIM_FRONTEND_ORIGIN }}" \
+            --parameters seedAdminEmail="${{ vars.TALIM_SEED_ADMIN_EMAIL }}" \
+            --parameters seedAdminSubject="${{ vars.TALIM_SEED_ADMIN_SUBJECT }}" \
+            --parameters buildSha="${{ github.sha }}"
+
+      - name: Verify the new revision is serving
+        run: |
+          set -uo pipefail
+          FQDN=$(az containerapp show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          for i in $(seq 1 40); do
+            code=$(curl -fsS -o /dev/null -w "%{http_code}" "https://$FQDN/health" || true)
+            if [ "$code" = "200" ]; then
+              echo "healthy after $i checks"
+              exit 0
+            fi
+            echo "attempt $i/40: /health returned '${code:-none}'; retrying in 15s"
+            sleep 15
+          done
+          echo "::error::Gateway never became healthy. The new revision is likely crash-looping while the old one serves."
+          timeout 90 az containerapp logs show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" --type console --tail 60 || true
+          exit 1
+
+  deploy-frontend:
+    needs: deploy-backend
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_REPO: talim-frontend
+      CONTAINER_APP: talim-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build + push frontend image
+        run: |
+          az acr build \
+            --registry "$ACR_NAME" \
+            --image "$IMAGE_REPO:${{ github.sha }}" \
+            --file frontend/Dockerfile \
+            --build-arg GIT_SHA="${{ github.sha }}" \
+            frontend
+
+      - name: Deploy via Bicep
+        run: |
+          az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/apps/frontend.bicep \
+            --parameters image="$ACR_LOGIN_SERVER/$IMAGE_REPO:${{ github.sha }}" \
+            --parameters apiGatewayUrl="${{ vars.TALIM_GATEWAY_URL }}" \
+            --parameters frontendOrigin="${{ vars.TALIM_FRONTEND_ORIGIN }}" \
+            --parameters customDomainName="${{ vars.TALIM_CUSTOM_DOMAIN }}" \
+            --parameters customDomainCertificateId="${{ vars.TALIM_CERT_ID }}"
+
+      - name: Verify the new revision is serving
+        run: |
+          set -uo pipefail
+          FQDN=$(az containerapp show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          for i in $(seq 1 20); do
+            # 200 or 302: the app is auth-gated, so an anonymous GET / correctly
+            # answers with a redirect into the OIDC login flow. Both mean the
+            # SSR server is up and routing.
+            code=$(curl -fsS -o /dev/null -w "%{http_code}" "https://$FQDN/" || true)
+            if [ "$code" = "200" ] || [ "$code" = "302" ]; then
+              echo "healthy ($code) after $i checks"
+              exit 0
+            fi
+            echo "attempt $i/20: / returned '${code:-none}'; retrying in 15s"
+            sleep 15
+          done
+          echo "::error::Frontend never became healthy."
+          timeout 90 az containerapp logs show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" --type console --tail 60 || true
+          exit 1

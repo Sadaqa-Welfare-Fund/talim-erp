@@ -1,0 +1,31 @@
+using Mediator;
+using Microsoft.Extensions.Logging;
+
+namespace Talim.Erp.SharedKernel.Events;
+
+public sealed class MediatorDomainEventDispatcher(IMediator mediator, ILogger<MediatorDomainEventDispatcher> logger) : IDomainEventDispatcher
+{
+    private readonly IMediator _mediator = mediator;
+    private readonly ILogger<MediatorDomainEventDispatcher> _logger = logger;
+
+    public async Task DispatchAsync(IEnumerable<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(domainEvents);
+
+        foreach (var domainEvent in domainEvents)
+        {
+            try
+            {
+                _logger.LogDebug("Dispatching domain event {DomainEventName} ({EventId})", domainEvent.GetType().Name, (domainEvent as DomainEventBase)?.Id);
+                await _mediator.Publish(domainEvent, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error dispatching domain event {DomainEventName}", domainEvent.GetType().Name);
+                throw;
+            }
+        }
+    }
+}
+
+

@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Security-patch pin: force Microsoft.AspNetCore.WebUtilities 10.0.15 over Resend's vulnerable transitive 8.0.20 (GHSA-x33c-w48q-qrgc). See Directory.Packages.props. -->
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <!-- Security-patch pin: force SSH.NET 2026.0.0 over Testcontainers' vulnerable transitive (GHSA-q939-rpr3-3284). See Directory.Packages.props. -->
+    <PackageReference Include="SSH.NET" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="WolverineFx" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" />
+    <PackageReference Include="WolverineFx.EntityFrameworkCore" />
+    <PackageReference Include="WolverineFx.Postgresql" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Services\Talim.Erp.Identity\Talim.Erp.Identity.csproj" />
+    <ProjectReference Include="..\..\Services\Talim.Erp.Notifications\Talim.Erp.Notifications.csproj" />
+    <ProjectReference Include="..\..\Shared\Talim.Erp.SharedKernel\Talim.Erp.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

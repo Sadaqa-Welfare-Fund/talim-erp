@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- Pinning SQLitePCLRaw.lib.e_sqlite3 above EF Core Sqlite's constraint emits NU1608; scoped here
+         (not globally in Directory.Build.props) so version conflicts elsewhere still fail the build. -->
+    <NoWarn>$(NoWarn);NU1608</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Security-patch pin: force Microsoft.AspNetCore.WebUtilities 10.0.15 over Resend's vulnerable transitive 8.0.20 (GHSA-x33c-w48q-qrgc). See Directory.Packages.props. -->
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- Pin SQLitePCLRaw.lib.e_sqlite3 to 3.50.3 to clear GHSA-2m69-gcr7-jv3q (<= 2.1.11 affected). -->
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Moq" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Services\Talim.Erp.Notifications\Talim.Erp.Notifications.csproj" />
+  </ItemGroup>
+
+  <!-- These tests use Wolverine types at compile time only (mocked IDbContextOutbox) and never start a
+       Wolverine host, so WolverineFx.RuntimeCompilation isn't needed. If you add a test here that calls
+       UseWolverine, add <PackageReference Include="WolverineFx.RuntimeCompilation" /> or it will fail at
+       startup with "no IAssemblyGenerator" under Wolverine 6's default dynamic codegen. -->
+
+
+</Project>
+
+
