@@ -1,0 +1,118 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Ardalis.GuardClauses" Version="5.0.0" />
+    <PackageVersion Include="Ardalis.Result" Version="10.1.0" />
+    <PackageVersion Include="Ardalis.Specification" Version="9.3.1" />
+    <PackageVersion Include="Ardalis.Specification.EntityFrameworkCore" Version="9.3.1" />
+    <PackageVersion Include="Ardalis.SmartEnum" Version="8.2.0" />
+    <PackageVersion Include="WolverineFx" Version="6.14.0" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.14.0" />
+    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.14.0" />
+    <PackageVersion Include="WolverineFx.Postgresql" Version="6.14.0" />
+    <!-- Patched override for the transitive MessagePack 2.5.192 (known vulns, NU1902/NU1903) pulled by
+         Aspire's StreamJsonRpc in the AppHost. Applied via a direct PackageReference there (transitive
+         pinning is disabled repo-wide). Same 2.5.x line as the transitive; not on the shipped runtime path. -->
+    <PackageVersion Include="MessagePack" Version="2.5.307" />
+    <!-- Security-patch overrides for transitive vulnerabilities (GHSA-v5pm-xwqc-g5wc).
+         Microsoft.OpenApi 2.0.0–2.7.4 is vulnerable (circular schema ref / DoS). 2.8.0 is outside the
+         affected range. Microsoft.AspNetCore.OpenApi 10.0.9 specifies >= 2.0.0; 2.8.0 is compatible.
+         Applied via a direct PackageReference in ApiGateway (which also fixes the UnitTests project via
+         the ProjectReference chain). -->
+    <PackageVersion Include="Microsoft.OpenApi" Version="2.8.0" />
+    <!-- Security-patch override for SQLitePCLRaw.lib.e_sqlite3 (GHSA-2m69-gcr7-jv3q). All 2.x versions
+         (<= 2.1.11) are vulnerable; 3.50.3 is the first version outside the affected range. Applied via a
+         direct PackageReference in the SQLite-backed test projects. NU1608 is suppressed only in those four
+         SQLite-backed test projects (via a scoped NoWarn in each .csproj), not globally.
+         The native SQLite ABI is backward compatible; SQLitePCLRaw.core 2.1.11 loads the DLL by name and
+         the 3.50.3 package still ships e_sqlite3 natives under the same name. -->
+    <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.50.3" />
+    <!-- Security-patch override for SSH.NET (GHSA-q939-rpr3-3284). All versions <= 2025.1.0 are vulnerable
+         (ScpClient path-traversal on recursive download); 2026.0.0 is the first patched version. Pulled in
+         TRANSITIVELY by Testcontainers (the SSH docker-host provider), never referenced by our own code and
+         never on that code path (the integration tests use a local Docker daemon, not Docker-over-SSH), so
+         the fix is purely to satisfy the audit. Applied via a direct PackageReference in the four
+         Testcontainers-backed integration test projects — same convention as SQLitePCLRaw above, not a
+         NuGetAuditSuppress, so a regression below the fix would surface again. -->
+    <PackageVersion Include="SSH.NET" Version="2026.0.0" />
+    <PackageVersion Include="FluentValidation" Version="12.1.1" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
+    <PackageVersion Include="Aspire.Hosting.Azure.PostgreSQL" Version="13.6.5" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="13.6.5" />
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="13.6.5" />
+    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.4.6" />
+    <PackageVersion Include="FastEndpoints" Version="8.2.0" />
+    <PackageVersion Include="FastEndpoints.Swagger" Version="8.2.0" />
+    <PackageVersion Include="MailKit" Version="4.17.0" />
+    <!-- Security-patch override (GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7: >= 10.0.0, <= 10.0.12 affected).
+         Transitive via MimeKit; pinned by a direct PackageReference in Talim.Erp.Notifications, not suppressed. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    <!-- Security-patch override (GHSA-x33c-w48q-qrgc: 8.0.x <= 8.0.33 affected). Transitive via Resend 0.5.1
+         (Talim.Erp.Notifications) at 8.0.20. Web projects get it from the shared framework (pruned), so the audit
+         fires only in the non-web test projects that reference Notifications; pinned there by a direct
+         PackageReference, not suppressed. -->
+    <PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="10.0.15" />
+    <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
+    <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageVersion>
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.9" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.2" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.9">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageVersion>
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions" Version="10.0.9" />
+    <PackageVersion Include="Azure.Storage.Blobs" Version="12.29.1" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.7.0" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.7.0" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery.Yarp" Version="10.7.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.16.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.16.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.16.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.16.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.1" />
+    <PackageVersion Include="PuppeteerSharp" Version="25.1.2" />
+    <PackageVersion Include="Quartz" Version="3.18.1" />
+    <PackageVersion Include="Resend" Version="0.5.1" />
+    <PackageVersion Include="Quartz.Extensions.Hosting" Version="3.18.1" />
+    <PackageVersion Include="SendGrid" Version="9.29.3" />
+    <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageVersion Include="Serilog.Enrichers.Thread" Version="4.0.0" />
+    <PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.AspNetCore.OutputCaching.StackExchangeRedis" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.9" />
+    <PackageVersion Include="StackExchange.Redis" Version="2.7.27" />
+    <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageVersion>
+    <PackageVersion Include="Moq" Version="4.20.72" />
+    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.12.0" />
+    <PackageVersion Include="Testcontainers.Azurite" Version="4.12.0" />
+    <PackageVersion Include="coverlet.collector" Version="10.0.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageVersion>
+  </ItemGroup>
+</Project>

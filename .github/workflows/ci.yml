@@ -1,0 +1,65 @@
+name: ci
+
+# CI gates for pull requests and main. Deployment is deploy.yml's job (push
+# to main); this workflow never touches Azure.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore and build
+        run: dotnet build Talim.Erp.slnx -c Release
+
+      # Integration tests use Testcontainers-style local dependencies where
+      # needed; unit + architecture tests carry the gate.
+      - name: Test
+        run: dotnet test Talim.Erp.slnx -c Release --no-build --filter "FullyQualifiedName!~IntegrationTests"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      # nuxi typecheck misses Vue template errors; the build catches them.
+      - name: Build
+        run: pnpm build

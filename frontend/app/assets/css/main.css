@@ -1,0 +1,420 @@
+@import 'tailwindcss';
+
+/* Ledger — surface language (fonts, tokens, ramps, chrome). Imported after
+   Tailwind so its unlayered rules win ties against utilities. Talim is one
+   talim module: it prints in ledger.css's default green primary ramp
+   (`:root`) and never sets `data-brand`. Where talim departs from the copied
+   files, the override lives below in a "talim divergence" block. */
+@import './ledger.css';
+
+/* Ledger's Nuxt UI adapter; reads the --ledger-* tokens ledger.css defines,
+   and imports @nuxt/ui itself, so Nuxt UI is imported exactly once. */
+@import './ledger-ui.css';
+
+/* Tailwind v4: use .dark class (from @nuxtjs/color-mode) instead of prefers-color-scheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── talim divergence: the entity accents ────────────────────────────────
+   ledger.css collapses sixteen Tailwind ramps onto five families: fuchsia,
+   violet, indigo and purple all become one plum, orange becomes amber (warn),
+   lime becomes the primary, sky and blue one slate blue. That suits talim,
+   where colour means severity or module brand. Talim keeps a per-ENTITY
+   palette (layers/shared/theme/tokens.ts `entity` / `entityDot`: partner
+   cyan, contact teal, campaign fuchsia, project orange, task violet, notes
+   indigo, documents lime) for icons, avatars, feed markers and tags, so the
+   ramps it uses are re-authored here, after ledger.css, at the same :root
+   specificity (later wins).
+
+   Same construction as ledger.css: a warm, desaturated 500 base, mixed in
+   oklab toward paper (#faf7f1) for 50-400 and toward ink (#14120f) for
+   600-950. Bases are OKLCH picks, kept clear of the semantic hues (red 29°,
+   amber 76°, primary green 151°, sky/info 238°) and at least 18° apart:
+     orange  #c06325  50°    lime    #6e861b 122°   (teal #2a7268 183°, ledger's)
+     blue    #3d5f9e 262°    indigo  #525196 282°    (blue: no entity since partner moved to cyan; ramp kept for other uses)
+     violet  #6b4a95 302°    fuchsia #8c4384 332°
+   Contrast (tests/unit/ledger-entity-palette.test.ts measures it): entityDot
+   600 on the white sheet 5.0-8.1:1, 400 on the dark sheet 4.8-6.7:1; chip
+   labels 700 on 50 at 5.3-7.8:1, 300 on 950/40 at 6.9-8.2:1.
+
+   `[data-brand]` in ledger.css re-aliases lime to the primary; talim never
+   sets it (guard: ledger-theme.test.ts), so this block always wins. */
+:root {
+  --color-blue-50: color-mix(in oklab, #3d5f9e 8%, #faf7f1);
+  --color-blue-100: color-mix(in oklab, #3d5f9e 16%, #faf7f1);
+  --color-blue-200: color-mix(in oklab, #3d5f9e 30%, #faf7f1);
+  --color-blue-300: color-mix(in oklab, #3d5f9e 48%, #faf7f1);
+  --color-blue-400: color-mix(in oklab, #3d5f9e 70%, #faf7f1);
+  --color-blue-500: #3d5f9e;
+  --color-blue-600: color-mix(in oklab, #3d5f9e 88%, #14120f);
+  --color-blue-700: color-mix(in oklab, #3d5f9e 76%, #14120f);
+  --color-blue-800: color-mix(in oklab, #3d5f9e 62%, #14120f);
+  --color-blue-900: color-mix(in oklab, #3d5f9e 50%, #14120f);
+  --color-blue-950: color-mix(in oklab, #3d5f9e 32%, #14120f);
+  /* partner entity: moved off blue (262°) — it sat 5° from the primary (257°).
+     Steel cyan ~214°, 18°+ from sky (238°), primary and teal (183°). */
+  --color-cyan-50: color-mix(in oklab, #347482 8%, #faf7f1);
+  --color-cyan-100: color-mix(in oklab, #347482 16%, #faf7f1);
+  --color-cyan-200: color-mix(in oklab, #347482 30%, #faf7f1);
+  --color-cyan-300: color-mix(in oklab, #347482 48%, #faf7f1);
+  --color-cyan-400: color-mix(in oklab, #347482 70%, #faf7f1);
+  --color-cyan-500: #347482;
+  --color-cyan-600: color-mix(in oklab, #347482 88%, #14120f);
+  --color-cyan-700: color-mix(in oklab, #347482 76%, #14120f);
+  --color-cyan-800: color-mix(in oklab, #347482 62%, #14120f);
+  --color-cyan-900: color-mix(in oklab, #347482 50%, #14120f);
+  --color-cyan-950: color-mix(in oklab, #347482 32%, #14120f);
+  --color-indigo-50: color-mix(in oklab, #525196 8%, #faf7f1);
+  --color-indigo-100: color-mix(in oklab, #525196 16%, #faf7f1);
+  --color-indigo-200: color-mix(in oklab, #525196 30%, #faf7f1);
+  --color-indigo-300: color-mix(in oklab, #525196 48%, #faf7f1);
+  --color-indigo-400: color-mix(in oklab, #525196 70%, #faf7f1);
+  --color-indigo-500: #525196;
+  --color-indigo-600: color-mix(in oklab, #525196 88%, #14120f);
+  --color-indigo-700: color-mix(in oklab, #525196 76%, #14120f);
+  --color-indigo-800: color-mix(in oklab, #525196 62%, #14120f);
+  --color-indigo-900: color-mix(in oklab, #525196 50%, #14120f);
+  --color-indigo-950: color-mix(in oklab, #525196 32%, #14120f);
+  --color-violet-50: color-mix(in oklab, #6b4a95 8%, #faf7f1);
+  --color-violet-100: color-mix(in oklab, #6b4a95 16%, #faf7f1);
+  --color-violet-200: color-mix(in oklab, #6b4a95 30%, #faf7f1);
+  --color-violet-300: color-mix(in oklab, #6b4a95 48%, #faf7f1);
+  --color-violet-400: color-mix(in oklab, #6b4a95 70%, #faf7f1);
+  --color-violet-500: #6b4a95;
+  --color-violet-600: color-mix(in oklab, #6b4a95 88%, #14120f);
+  --color-violet-700: color-mix(in oklab, #6b4a95 76%, #14120f);
+  --color-violet-800: color-mix(in oklab, #6b4a95 62%, #14120f);
+  --color-violet-900: color-mix(in oklab, #6b4a95 50%, #14120f);
+  --color-violet-950: color-mix(in oklab, #6b4a95 32%, #14120f);
+  --color-fuchsia-50: color-mix(in oklab, #8c4384 8%, #faf7f1);
+  --color-fuchsia-100: color-mix(in oklab, #8c4384 16%, #faf7f1);
+  --color-fuchsia-200: color-mix(in oklab, #8c4384 30%, #faf7f1);
+  --color-fuchsia-300: color-mix(in oklab, #8c4384 48%, #faf7f1);
+  --color-fuchsia-400: color-mix(in oklab, #8c4384 70%, #faf7f1);
+  --color-fuchsia-500: #8c4384;
+  --color-fuchsia-600: color-mix(in oklab, #8c4384 88%, #14120f);
+  --color-fuchsia-700: color-mix(in oklab, #8c4384 76%, #14120f);
+  --color-fuchsia-800: color-mix(in oklab, #8c4384 62%, #14120f);
+  --color-fuchsia-900: color-mix(in oklab, #8c4384 50%, #14120f);
+  --color-fuchsia-950: color-mix(in oklab, #8c4384 32%, #14120f);
+  --color-orange-50: color-mix(in oklab, #c06325 8%, #faf7f1);
+  --color-orange-100: color-mix(in oklab, #c06325 16%, #faf7f1);
+  --color-orange-200: color-mix(in oklab, #c06325 30%, #faf7f1);
+  --color-orange-300: color-mix(in oklab, #c06325 48%, #faf7f1);
+  --color-orange-400: color-mix(in oklab, #c06325 70%, #faf7f1);
+  --color-orange-500: #c06325;
+  --color-orange-600: color-mix(in oklab, #c06325 88%, #14120f);
+  --color-orange-700: color-mix(in oklab, #c06325 76%, #14120f);
+  --color-orange-800: color-mix(in oklab, #c06325 62%, #14120f);
+  --color-orange-900: color-mix(in oklab, #c06325 50%, #14120f);
+  --color-orange-950: color-mix(in oklab, #c06325 32%, #14120f);
+  --color-lime-50: color-mix(in oklab, #6e861b 8%, #faf7f1);
+  --color-lime-100: color-mix(in oklab, #6e861b 16%, #faf7f1);
+  --color-lime-200: color-mix(in oklab, #6e861b 30%, #faf7f1);
+  --color-lime-300: color-mix(in oklab, #6e861b 48%, #faf7f1);
+  --color-lime-400: color-mix(in oklab, #6e861b 70%, #faf7f1);
+  --color-lime-500: #6e861b;
+  --color-lime-600: color-mix(in oklab, #6e861b 88%, #14120f);
+  --color-lime-700: color-mix(in oklab, #6e861b 76%, #14120f);
+  --color-lime-800: color-mix(in oklab, #6e861b 62%, #14120f);
+  --color-lime-900: color-mix(in oklab, #6e861b 50%, #14120f);
+  --color-lime-950: color-mix(in oklab, #6e861b 32%, #14120f);
+}
+
+/* Design tokens — FALLBACKS ONLY; live values live in ledger.css.
+   ────────────────────────────────────────────────────────────────────────
+   Tailwind reads this block to decide which utilities to GENERATE: remove a
+   ramp here and `bg-primary-600` / `bg-surface-100` stop existing. ledger.css
+   re-declares every step unlayered at :root (the surface ramp again under
+   `:root.dark`), so these literals only surface if that override is missing
+   — and they are the same light Ledger values (green hue 151, warm paper), so
+   even then nothing turns emerald or zinc.
+   Radius and font tokens are not declared here: ledger.css owns them
+   (--radius-* all 0, --font-body / --font-display = Barlow).
+   layers/shared/theme/tokens.ts mirrors the live Ledger values for TS
+   consumers (charts). */
+@theme {
+  --color-primary-50: oklch(0.965 0.0232 257.46);
+  --color-primary-100: oklch(0.93 0.0473 257.46);
+  --color-primary-200: oklch(0.87 0.0835 257.46);
+  --color-primary-300: oklch(0.79 0.1178 257.46);
+  --color-primary-400: oklch(0.6688 0.1595 257.46);
+  --color-primary-500: #154F9C;
+  --color-primary-600: oklch(0.3902 0.1234 257.46);
+  --color-primary-700: oklch(0.3355 0.1057 257.46);
+  --color-primary-800: oklch(0.3082 0.0974 257.46);
+  --color-primary-900: oklch(0.2497 0.0788 257.46);
+  --color-primary-950: oklch(0.1795 0.0566 257.46);
+
+  --color-surface-0: #ffffff;
+  --color-surface-50: #f2eee5;
+  --color-surface-100: #ebe6db;
+  --color-surface-200: #ded8cc;
+  --color-surface-300: #b9b0a0;
+  --color-surface-400: #988f7d;
+  --color-surface-500: #6d6456;
+  --color-surface-600: #524b3f;
+  --color-surface-700: #3a352c;
+  --color-surface-800: #26221d;
+  --color-surface-900: #14120f;
+  --color-surface-950: #0b0a09;
+
+  /* 11px, one step below `text-xs`, for metadata, count badges and the
+     small-caps section labels Ledger uses heavily. Font size only, no paired
+     line-height, so it renders identically to the `text-[11px]` it replaces. */
+  --text-2xs: 0.6875rem;
+
+  /* The Ledger type ramp, from sadaqa's main.css @ be50a83a. The Ledger*
+     components (layers/shared/components/ledger) size their heads, figures
+     and prose with these names; without them `text-fig` etc. generate nothing
+     and a metric's figure falls back to body size. Font size only, as above. */
+  --text-body: 0.8125rem;
+  --text-lead: 1.0625rem;
+  --text-head-sm: 1.75rem;
+  --text-head: 2.125rem;
+  --text-fig-sm: 1.375rem;
+  --text-fig: 2.5rem;
+  --text-fig-lg: 2.75rem;
+}
+
+/* Quiet actions, from sadaqa's main.css @ be50a83a: the small text controls
+   ("View all", "Show all") the Ledger components put in headers and footers.
+   Bare text-xs is a 16px hit area, under the WCAG 2.2 (2.5.8) 24px floor, so
+   this gives them a real box and grows it to 44px on coarse pointers. Colour
+   stays with the caller; only the geometry lives here. */
+@utility quiet-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  /* An outline, not a ring: Ledger is flat, and a focus style that lives on
+     the primitive is one no call site can forget. */
+  &:focus-visible {
+    outline: 2px solid var(--ledger-focus, var(--color-primary-500));
+    outline-offset: 0;
+  }
+}
+
+/* Base styles. The body is the Ledger DESK: surface-50 in light, surface-900
+   in dark (ledger.css re-authors that ramp for dark, so 900 is #0f0e0d), with
+   the sheets (surface-0 / surface-800) laid on it. Dark text is surface-200
+   rather than the brightest step, to soften the contrast on the dark desk. */
+body {
+  @apply bg-surface-50 text-surface-900 dark:bg-surface-900 dark:text-surface-200;
+  /* Barlow, self-hosted from public/fonts by ledger.css's @font-face rules. */
+  font-family: var(--font-body);
+}
+
+/* USelectMenu with `clear` shows EITHER the clear button OR the chevron; the
+   selects here show both, so a cleared field still reads as a dropdown. While
+   the clear button is showing, this draws the chevron after it at the size the
+   trigger's size sets (`--app-select-chevron`, from app.config's
+   `selectSizes`), in the trailing zone's current colour. The glyph is the same
+   Lucide chevron-down UIcon renders; clicks on it land on the trigger, so it
+   opens the dropdown as the real chevron does. */
+.app-select-trailing:has(> [data-slot='trailingClear'])::after {
+  content: '';
+  flex-shrink: 0;
+  width: var(--app-select-chevron, 1rem);
+  height: var(--app-select-chevron, 1rem);
+  margin-inline: calc((2.5rem - var(--app-select-chevron, 1rem)) / 2);
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 9l6 6l6-6'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+/* Thin scrollbar for the sidebar. Neutral thumb that reads on both the
+   light (surface-0) and dark (surface-800) sidebar backgrounds. */
+.app-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.app-scroll::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.35);
+  border-radius: 8px;
+}
+
+/* ── Page transitions ─────────────────────────────────────────────────────
+   Subtle fade + slight slide between routes (paired with
+   `app.pageTransition: { name: 'page', mode: 'out-in' }` in nuxt.config.ts).
+   Disabled under prefers-reduced-motion for accessibility. */
+.page-enter-active,
+.page-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
+  .page-enter-from,
+  .page-leave-to {
+    transform: none;
+  }
+}
+
+/* Nuxt UI's overlays also carry `shadow-lg`, which ledger(-ui).css zeroes at
+   `:root .shadow-lg` — a higher specificity than `.ledger-overlay`, so the one
+   sanctioned lift never landed on them. Same specificity, declared later. */
+:root .ledger-overlay {
+  box-shadow: 0 24px 48px -12px rgb(20 18 15 / 0.38);
+}
+
+/* ── talim divergence: overlays, controls and the primary fill ───────────
+   Contrast fixes to the copied Ledger files, kept here rather than in them so
+   the copies stay diffable against their origin. Each one is measured by
+   tests/unit/ledger-contrast.test.ts (light and dark). */
+
+/* The modal scrim. Nuxt UI's `bg-elevated/75` is the desk's own taupe, so an
+   open modal barely separated from the page behind it. An ink scrim, shared by
+   every UModal (app.config `modal.variants.overlay`) and AppConfirmDialog. */
+:root {
+  --ledger-scrim: rgb(20 18 15 / 0.45);
+}
+:root.dark {
+  --ledger-scrim: rgb(0 0 0 / 0.6);
+}
+.ledger-scrim {
+  background-color: var(--ledger-scrim);
+}
+
+/* The severity ramps, with ONE author. Nuxt UI's colors plugin (from
+   app.config `ui.colors`) and ledger-ui.css both declare --ui-color-<severity>-*
+   in `@layer theme`, and which one lands later depends on where the plugin's
+   head <style> goes — success and info painted differently from load to load.
+   Declared unlayered here, the Ledger mapping wins in either order. Light
+   steps only: dark reads step 400, which only the plugin declares, from the
+   ramps app.config names (success → green = primary, warning → yellow = amber,
+   error → red, info → sky).
+
+   `info` is sadaqa's: ledger-ui.css gives it the firm rule colour (Ledger has
+   no info hue), which is 2.1:1 on the sheet — an info toast's icon and edge
+   vanished. Sadaqa's info is ledger.css's desaturated sky, the colour
+   AppStatusChip already prints its info mark in. */
+:root {
+  --ui-color-success-500: var(--color-primary-600);
+  --ui-color-success-600: var(--color-primary-700);
+  --ui-color-warning-500: var(--ledger-flash);
+  --ui-color-warning-600: var(--ledger-flash);
+  --ui-color-error-500: var(--ledger-alert);
+  --ui-color-error-600: var(--ledger-alert);
+  --ui-color-info-500: var(--color-sky-500);
+  --ui-color-info-600: var(--color-sky-600);
+}
+
+/* The primary FILL. Nuxt UI's colors plugin points `--ui-primary` at step 500
+   in light, and white on primary-500 is 3.8:1 — under AA for a button label.
+   700 carries white at 7:1+; dark keeps the plugin's 400 (the dark sheet on it
+   reads at 7:1+). Both are declared unlayered, so they beat the plugin's
+   `@layer theme` in either order, and `:root.dark` beats `:root`. */
+:root {
+  --ui-primary: var(--ui-color-primary-700);
+}
+:root.dark {
+  --ui-primary: var(--ui-color-primary-400);
+}
+
+/* USwitch's unchecked track is `bg-accented` (the raised sheet): 1.2:1 on the
+   white sheet, so an off switch had no visible track at all. A mid step of the
+   warm ramp clears 3:1 for a non-text control in both schemes, and the thumb
+   takes a hairline so it reads as a separate part on either track. */
+:root {
+  --ledger-switch-track: var(--color-surface-400);
+}
+:root.dark {
+  --ledger-switch-track: var(--color-surface-500);
+}
+:root [role="switch"][data-state="unchecked"] {
+  background-color: var(--ledger-switch-track);
+}
+:root [role="switch"] [data-slot="thumb"] {
+  box-shadow: 0 0 0 1px var(--ledger-rule-firm);
+}
+
+/* The highlighted option (USelect, USelectMenu, UInputMenu, UDropdownMenu) and
+   the hovered clickable table row. Nuxt UI tints both with `bg-elevated/50`,
+   which is 1.1:1 on the sheet — the keyboard's place in a list was all but
+   invisible. They take the same gesture as `.ledger-cell-link:hover`: a
+   primary tint over the sheet and a 3px primary bar in the focus colour
+   (3:1+ in both schemes). */
+:root [data-slot="item"][data-highlighted]:not([data-disabled])::before,
+:root [data-slot="item"][data-state="open"]::before {
+  background-color: color-mix(in oklab, var(--color-primary-500) 10%, var(--ledger-sheet));
+  box-shadow: inset 3px 0 0 var(--ledger-focus);
+}
+:root tbody > tr[data-selectable="true"]:hover {
+  background-color: color-mix(in oklab, var(--color-primary-500) 7%, var(--ledger-sheet));
+}
+:root tbody > tr[data-selectable="true"]:hover > td:first-child {
+  box-shadow: inset 3px 0 0 var(--ledger-focus);
+}
+
+/* A solid primary button lightens to `bg-primary/75` on hover and press
+   (Nuxt UI's theme), which drops its label to 4.2:1 in light. The same
+   utilities, re-stated at 90% (5.8:1+ in both schemes). */
+:root .hover\:bg-primary\/75:hover,
+:root .active\:bg-primary\/75:active {
+  background-color: color-mix(in oklab, var(--ui-primary) 90%, transparent);
+}
+
+/* The flash ink (amber-700) read 4.1:1 on the desk — under 4.5 for the 11px
+   small-caps it prints (AppStatusChip `warn`, LedgerStatement `flash`). One
+   step deeper in light; dark's amber-300 already clears it. */
+:root {
+  --ledger-flash-ink: var(--color-amber-800);
+}
+:root.dark {
+  --ledger-flash-ink: var(--color-amber-300);
+}
+
+/* TALIM: AppSidebar renders its section labels ("OPERATIONS", "RECORDS") as
+   <p> directly under <nav>; ledger.css's rail label rule targets sadaqa's
+   <div> groups, so without this they keep the grey meant for a light panel
+   and sink into the green. Same colour as ledger.css gives sadaqa's labels. */
+:root .app-rail nav > p {
+  color: color-mix(in oklab, var(--color-primary-50) 58%, transparent);
+}
+
+/* A table row that needs attention (e.g. a team member with no role): a 3px
+   inset rule on the row's leading edge in the Ledger warning ink — full row
+   height, square, no layout shift. Set through AppDataTable's rowClass. */
+tr.app-row-flag > td:first-child {
+  box-shadow: inset 3px 0 0 var(--ledger-flash);
+}
+
+/* TALIM: dark secondary text. In dark mode `surface-400` is only ever a text
+   colour here (subtitles, meta lines, captions) and ledger.css's #9a9184 read a
+   touch faded on the dark sheet (5.6:1). Lifted and cooled within the same hue:
+   oklch(0.82 0.012 82) = #c8c3bc (10.0:1) — nearer white, half the warmth.
+   surface-300 (primary-ish text in dark) rises with it to oklch(0.87 0.010 82)
+   = #d7d4cd so the ramp still climbs 400 < 300 < 200. surface-500 (zero figures,
+   dimmed text, placeholders) takes a middle step, oklch(0.66 0.015 82) = #979188
+   (5.6:1, was 3.7:1): still set back from the 400 labels. Light mode is untouched. */
+:root.dark {
+  --color-surface-300: #d7d4cd;
+  --color-surface-400: #c8c3bc;
+  --color-surface-500: #979188;
+  /* Field placeholders (Nuxt UI `text-dimmed`) and field edges (`border-accented`),
+     a touch lighter than the ramp steps they point at, so an empty input still
+     reads on the dark sheet. Only these two tokens move. */
+  --ui-text-dimmed: #a39d94;
+  --ui-border-accented: #58534a;
+}

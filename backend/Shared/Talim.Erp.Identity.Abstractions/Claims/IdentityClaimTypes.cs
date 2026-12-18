@@ -1,0 +1,18 @@
+namespace Talim.Erp.Identity.Abstractions.Claims;
+
+/// <summary>
+/// Strongly-typed claim type identifiers emitted by the identity provider.
+/// </summary>
+public static class IdentityClaimTypes
+{
+    /// <summary>JWT issuer claim.</summary>
+    public const string Issuer = "iss";
+    /// <summary>JWT audience claim.</summary>
+    public const string Audience = "aud";
+    /// <summary>OAuth scope claim.</summary>
+    public const string Scope = "scope";
+    /// <summary>Standard roles claim.</summary>
+    public const string Roles = "roles";
+    /// <summary>Keycloak portal identifier claim.</summary>
+    public const string Portal = "ak_portal";
+}

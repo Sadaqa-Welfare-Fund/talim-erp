@@ -1,0 +1,26 @@
+# Nuxt frontend
+frontend/.nuxt/
+frontend/.output/
+frontend/node_modules/
+frontend/.data/
+
+# Env (keep .env.example)
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+.idea
+openspec
+.superpowers
+docs/superpowers/
+.pnpm-store
+
+# Local-only files (kept out by IDE changelist in sadaqa; ignored here)
+.DS_Store
+.claude/
+/.mcp.json
+**/aspire.config.json
+frontend/docs/
+backend/docs/API.md
