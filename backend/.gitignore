@@ -1,0 +1,99 @@
+# Logs and Operating System Files
+*.log
+*.DS_Store
+Thumbs.db
+.cursor/*
+
+# AI/Development tool configs
+.mcp.json
+.serena/
+
+# User-Specific Files
+*.suo
+*.user
+*.userosscache
+*.userprefs
+
+# Build Folders
+bin/
+obj/
+**/obj/**/
+**/tests/Debug//**/
+Debug/
+
+Release/
+dist/
+publish/
+
+# Node.js Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE Settings
+.vscode/
+.idea/
+*.iml
+.vs/
+
+# Generated Files
+*.dll
+*.exe
+*.pdb
+*.cache
+*.ilk
+*.idb
+*.tlog
+*.csproj.user
+*.rsuser
+*.sln.docstates
+*.tmp
+
+# Entity Framework
+# Migrations/
+App_Data/
+
+# Rider Ignore Rules
+.idea/
+*.iml
+
+# Coverage and Testing
+coverage/
+TestResults/
+*.coverage
+*.coveragexml
+*.trx
+*.testlog
+
+# NuGet Packages
+*.nupkg
+*.snupkg
+packages/
+
+# Configuration Files
+*.config
+!.template.config/
+*.local.json
+*.env
+*.local.settings.json
+
+# Cache Files
+.cache/
+npm-cache/
+yarn-cache/
+
+# Docs and Workflow Outputs
+# Keep ADRs and any markdown docs tracked; only ignore generated (non-markdown) doc output.
+docs/*
+!docs/**/
+!docs/**/*.md
+
+# Azure
+.azure
+
+# Custom
+.cursor/
+.cursor/
+# Local-only
+docs/API.md

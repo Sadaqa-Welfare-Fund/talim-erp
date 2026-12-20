@@ -1,0 +1,1215 @@
+/* Copied from sadaqa_erp/frontends/erp-web/app/assets/css/ledger.css @ be50a83a
+   (2026-09-29); sadaqa evolves it independently. */
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Ledger — the TALIM surface language.
+   ─────────────────────────────────────────────────────────────────────────
+   A record, not a control panel. Rules instead of containers, condensed
+   small-caps instead of coloured chips, tabular figures instead of hero
+   numbers in bubbles, warm paper instead of cool grey, and square corners
+   throughout. Every rule weight and letter-spacing value carries a level of
+   the hierarchy; none of it is decoration.
+
+   ONE SYSTEM, ONE COLOUR PER MODULE
+   Everything here is application-wide: type, paper, ink, rules, accents,
+   radius, spacing, component chrome. The single thing that varies per module
+   is the brand ramp — set by `data-brand` on AppModuleShell, which paints the
+   nav rail and every primary action. HR is green, Assets rust, Identity
+   indigo, and so on. Content to the right of the rail is identical in every
+   module, which is what lets a user move between them without relearning the
+   interface.
+
+   HOW IT REACHES EVERY CONTROL — the important part
+   Nuxt UI components consume two families of variables, both defined here:
+
+     the Tailwind `--color-*` ramps (utilities like `bg-surface-100` resolve
+       against them, and ledger-ui.css maps the `--ui-*` component tokens
+       onto the same ramps),
+     the `--ledger-*` tokens (rules, focus, flash/alert, chip ink) that this
+       file's own chrome rules and the App* wrappers read.
+
+   So re-theming the whole application — tables, selects, dialogs, buttons —
+   is a change to the ramps here plus ledger-ui.css, never a per-instance
+   override at the call site.
+
+   TWO SURFACE RAMPS — do not "unify" them
+   The `--ledger-*` paper/ink tokens are authored ONCE, light-ordered, and
+   remapped in the dark block below. The Tailwind --color-surface-* ramp is
+   the opposite: components pick their own dark step by hand (`bg-surface-0
+   dark:bg-surface-800`), so that one is authored light-only and stepped at
+   the call site.
+
+   The ramps here deepen and desaturate Tailwind's defaults to sit on paper.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/barlow-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/barlow-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/barlow-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/barlow-500-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-500-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ── Scope tokens: light ───────────────────────────────────────────────────
+   The neutral ramp is WARM (a paper taupe), not zinc. Cool grey on white has
+   no material; warm grey on off-white reads as stock. That single swap is most
+   of the difference between this surface and the one it replaced.
+
+   DEPTH. The page is a desk and the panels are sheets laid on it: the body is
+   a deeper paper (#f2eee5) and cards are true white, so a card has shape
+   without a shadow or a radius to give it one. The first version of this file
+   made both the same value, which is why the cards read as flat — there was
+   nothing for them to sit on.
+
+   Index meanings match main.css — 0 card, 50 body, 200 rule, 500 muted text,
+   900 ink — so every `bg-surface-0 dark:bg-surface-800` in the app keeps
+   meaning what it meant. Contrast at the pairs actually shipped: 500 on 50 is
+   5.6:1, 900 on 0 is 17.4:1. */
+:root {
+  --font-body: 'Barlow', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
+
+  --color-surface-0: #ffffff;
+  --color-surface-50: #f2eee5;
+  --color-surface-100: #ebe6db;
+  --color-surface-200: #ded8cc;
+  --color-surface-300: #b9b0a0;
+  --color-surface-400: #988f7d;
+  --color-surface-500: #6d6456;
+  --color-surface-600: #524b3f;
+  --color-surface-700: #3a352c;
+  --color-surface-800: #26221d;
+  --color-surface-900: #14120f;
+  --color-surface-950: #0b0a09;
+
+  /* The default brand (green), in the same OKLCH construction as the module
+     ramps below. Applies to pages outside a module shell — login, auth error,
+     anything without a `data-brand` on <html>. */
+  --color-primary-50: oklch(0.965 0.0232 257.46);
+  --color-primary-100: oklch(0.93 0.0473 257.46);
+  --color-primary-200: oklch(0.87 0.0835 257.46);
+  --color-primary-300: oklch(0.79 0.1178 257.46);
+  --color-primary-400: oklch(0.6688 0.1595 257.46);
+  --color-primary-500: #154F9C;
+  --color-primary-600: oklch(0.3902 0.1234 257.46);
+  --color-primary-700: oklch(0.3355 0.1057 257.46);
+  --color-primary-800: oklch(0.3082 0.0974 257.46);
+  --color-primary-900: oklch(0.2497 0.0788 257.46);
+  --color-primary-950: oklch(0.1795 0.0566 257.46);
+
+  /* Roles. Named separately from the ramp because a plain CSS class has no
+     `dark:` variant to pick a step with — `background: var(--color-surface-50)`
+     painted the metric band cream on a black page in the first version. These
+     flip with the scheme so a class can name a role and be right in both. */
+  --ledger-desk: var(--color-surface-50);
+  --ledger-sheet: var(--color-surface-0);
+  --ledger-sheet-raised: var(--color-surface-100);
+  --ledger-ink: var(--color-surface-900);
+  --ledger-rule: var(--color-surface-200);
+  --ledger-rule-firm: var(--color-surface-300);
+  --ledger-chip-ink: var(--color-surface-600);
+  /* Focus must flip with the scheme: a 600-step ring measured 1.7-3.0:1 on the
+     dark sheet, under the 3:1 floor for a non-text indicator (WCAG 2.2 1.4.11).
+     Light uses 600 against paper, dark uses 400 against the sheet. */
+  --ledger-focus: var(--color-primary-600);
+
+  /* Mark vs ink. A colour dense enough to read as a filled mark is never dense
+     enough to read as text on paper, and the reverse — the reference sites
+     split these for the same reason. */
+  --ledger-flash: var(--color-amber-500);
+  --ledger-flash-ink: var(--color-amber-700);
+  --ledger-alert: var(--color-red-500);
+  --ledger-alert-ink: var(--color-red-700);
+
+  /* Squared. Redefining the scale rather than unsetting each `rounded-*` call
+     site is what makes components written elsewhere flatten in this scope. */
+  /* The bare `rounded` utility resolves to its own token, not to --radius-sm,
+     so zeroing the named scale alone left 4px corners on things like the nav's
+     "Soon" badge. */
+  --radius: 0px;
+  --radius-none: 0px;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+
+  font-family: var(--font-body);
+}
+
+/* ── Scope tokens: dark ───────────────────────────────────────────────────
+   Not an inversion. Components pick DIFFERENT indices per scheme, so this ramp
+   is authored against the indices dark mode actually uses: 900 desk, 800
+   sheet, 700 rule, 400 muted, 100 ink.
+
+   The references are light-only, so this half has no precedent to copy. It
+   keeps their warmth by tinting the darks toward the same taupe instead of
+   reaching for neutral black — and it keeps the desk/sheet separation, which
+   the first version dropped. A sheet flush with the desk is why dark read as
+   one undifferentiated black field. Muted (400) on the sheet (800) is 5.5:1. */
+:root.dark {
+  --color-surface-0: #ffffff;
+  --color-surface-50: #f7f4ee;
+  --color-surface-100: #f2eee6;
+  --color-surface-200: #ded8cc;
+  --color-surface-300: #c4bcae;
+  --color-surface-400: #9a9184;
+  --color-surface-500: #7b7264;
+  --color-surface-600: #4a453d;
+  --color-surface-700: #322e29;
+  --color-surface-800: #1b1917;
+  --color-surface-900: #0f0e0d;
+  --color-surface-950: #080807;
+
+  --ledger-desk: var(--color-surface-900);
+  --ledger-sheet: var(--color-surface-800);
+  --ledger-sheet-raised: var(--color-surface-700);
+  /* Ink inverts: the printed colour on a dark sheet is the light one. */
+  --ledger-ink: var(--color-surface-100);
+  --ledger-rule: var(--color-surface-700);
+  --ledger-rule-firm: var(--color-surface-600);
+  /* surface-600 measured 1.9:1 on the dark sheet; 300 is 9.1:1 and still
+     reads as the quieter of the two chip states. */
+  --ledger-chip-ink: var(--color-surface-300);
+  --ledger-focus: var(--color-primary-400);
+
+  --ledger-flash: var(--color-amber-400);
+  --ledger-flash-ink: var(--color-amber-300);
+  --ledger-alert: var(--color-red-400);
+  --ledger-alert-ink: var(--color-red-300);
+}
+
+/* ── Nuxt UI neutral bridge ──────────────────────────────────────────────────────
+   Nuxt UI themes its greys through a `neutral` colour that the module's
+   default config points at Tailwind's SLATE ramp (ui.colors.neutral →
+   "slate"), which its runtime colors plugin then emits as references to
+   --color-slate-*. Neither slate nor neutral is part of the Ledger ramp set,
+   so a Nuxt UI component would render cool grey whenever that runtime
+   declaration wins the cascade over ledger-ui.css's own --ui-color-neutral-*
+   mapping. Aliasing BOTH names onto the surface ramp makes every path warm
+   regardless of which declaration wins. One alias at :root is enough: the
+   surface ramp flips per scheme, and var() indirection tracks light/dark. */
+:root {
+  --color-neutral-50: var(--color-surface-50);
+  --color-neutral-100: var(--color-surface-100);
+  --color-neutral-200: var(--color-surface-200);
+  --color-neutral-300: var(--color-surface-300);
+  --color-neutral-400: var(--color-surface-400);
+  --color-neutral-500: var(--color-surface-500);
+  --color-neutral-600: var(--color-surface-600);
+  --color-neutral-700: var(--color-surface-700);
+  --color-neutral-800: var(--color-surface-800);
+  --color-neutral-900: var(--color-surface-900);
+  --color-neutral-950: var(--color-surface-950);
+
+  --color-slate-50: var(--color-surface-50);
+  --color-slate-100: var(--color-surface-100);
+  --color-slate-200: var(--color-surface-200);
+  --color-slate-300: var(--color-surface-300);
+  --color-slate-400: var(--color-surface-400);
+  --color-slate-500: var(--color-surface-500);
+  --color-slate-600: var(--color-surface-600);
+  --color-slate-700: var(--color-surface-700);
+  --color-slate-800: var(--color-surface-800);
+  --color-slate-900: var(--color-surface-900);
+  --color-slate-950: var(--color-surface-950);
+}
+
+/* talim divergence: main.css re-authors blue, indigo, violet, fuchsia,
+   orange and lime after this file, so sadaqa's seven entity hues stay seven
+   (tokens.ts `entity`). The collapse below still holds for the rest. */
+/* ── Accents ──────────────────────────────────────────────────────────────
+   Sixteen Tailwind ramps collapsed onto five ledger families plus the brand.
+   The app already codes meaning by hue — red for required and overdue, amber
+   for waiting, violet/teal/sky for absence types — so the coding is kept and
+   only the chroma changes: warm-cast and desaturated to sit on paper instead
+   of glowing off it. color-mix keeps each ramp provably one hue, which
+   hand-picked hex never stays.
+
+   green / lime / emerald resolve to the MODULE'S OWN primary. That is what
+   makes `<Button severity="success">`, a `bg-emerald-500` check mark and the
+   primary action all the same colour on a given screen — before this they were
+   three different greens, which is what made the buttons look unrelated.
+
+   Light-ordered like the neutrals, so `text-red-600` in light and
+   `text-red-400` in dark both land. */
+:root {
+  --color-red-50: color-mix(in oklab, #b3261e 8%, #faf7f1);
+  --color-red-100: color-mix(in oklab, #b3261e 16%, #faf7f1);
+  --color-red-200: color-mix(in oklab, #b3261e 30%, #faf7f1);
+  --color-red-300: color-mix(in oklab, #b3261e 48%, #faf7f1);
+  --color-red-400: color-mix(in oklab, #b3261e 70%, #faf7f1);
+  --color-red-500: #b3261e;
+  --color-red-600: color-mix(in oklab, #b3261e 88%, #14120f);
+  --color-red-700: color-mix(in oklab, #b3261e 76%, #14120f);
+  --color-red-800: color-mix(in oklab, #b3261e 62%, #14120f);
+  --color-red-900: color-mix(in oklab, #b3261e 50%, #14120f);
+  --color-red-950: color-mix(in oklab, #b3261e 32%, #14120f);
+  --color-rose-50: color-mix(in oklab, #b3261e 8%, #faf7f1);
+  --color-rose-100: color-mix(in oklab, #b3261e 16%, #faf7f1);
+  --color-rose-200: color-mix(in oklab, #b3261e 30%, #faf7f1);
+  --color-rose-300: color-mix(in oklab, #b3261e 48%, #faf7f1);
+  --color-rose-400: color-mix(in oklab, #b3261e 70%, #faf7f1);
+  --color-rose-500: #b3261e;
+  --color-rose-600: color-mix(in oklab, #b3261e 88%, #14120f);
+  --color-rose-700: color-mix(in oklab, #b3261e 76%, #14120f);
+  --color-rose-800: color-mix(in oklab, #b3261e 62%, #14120f);
+  --color-rose-900: color-mix(in oklab, #b3261e 50%, #14120f);
+  --color-rose-950: color-mix(in oklab, #b3261e 32%, #14120f);
+  --color-orange-50: color-mix(in oklab, #c98a00 8%, #faf7f1);
+  --color-orange-100: color-mix(in oklab, #c98a00 16%, #faf7f1);
+  --color-orange-200: color-mix(in oklab, #c98a00 30%, #faf7f1);
+  --color-orange-300: color-mix(in oklab, #c98a00 48%, #faf7f1);
+  --color-orange-400: color-mix(in oklab, #c98a00 70%, #faf7f1);
+  --color-orange-500: #c98a00;
+  --color-orange-600: color-mix(in oklab, #c98a00 88%, #14120f);
+  --color-orange-700: color-mix(in oklab, #c98a00 76%, #14120f);
+  --color-orange-800: color-mix(in oklab, #c98a00 62%, #14120f);
+  --color-orange-900: color-mix(in oklab, #c98a00 50%, #14120f);
+  --color-orange-950: color-mix(in oklab, #c98a00 32%, #14120f);
+  --color-amber-50: color-mix(in oklab, #c98a00 8%, #faf7f1);
+  --color-amber-100: color-mix(in oklab, #c98a00 16%, #faf7f1);
+  --color-amber-200: color-mix(in oklab, #c98a00 30%, #faf7f1);
+  --color-amber-300: color-mix(in oklab, #c98a00 48%, #faf7f1);
+  --color-amber-400: color-mix(in oklab, #c98a00 70%, #faf7f1);
+  --color-amber-500: #c98a00;
+  --color-amber-600: color-mix(in oklab, #c98a00 88%, #14120f);
+  --color-amber-700: color-mix(in oklab, #c98a00 76%, #14120f);
+  --color-amber-800: color-mix(in oklab, #c98a00 62%, #14120f);
+  --color-amber-900: color-mix(in oklab, #c98a00 50%, #14120f);
+  --color-amber-950: color-mix(in oklab, #c98a00 32%, #14120f);
+  --color-yellow-50: color-mix(in oklab, #c98a00 8%, #faf7f1);
+  --color-yellow-100: color-mix(in oklab, #c98a00 16%, #faf7f1);
+  --color-yellow-200: color-mix(in oklab, #c98a00 30%, #faf7f1);
+  --color-yellow-300: color-mix(in oklab, #c98a00 48%, #faf7f1);
+  --color-yellow-400: color-mix(in oklab, #c98a00 70%, #faf7f1);
+  --color-yellow-500: #c98a00;
+  --color-yellow-600: color-mix(in oklab, #c98a00 88%, #14120f);
+  --color-yellow-700: color-mix(in oklab, #c98a00 76%, #14120f);
+  --color-yellow-800: color-mix(in oklab, #c98a00 62%, #14120f);
+  --color-yellow-900: color-mix(in oklab, #c98a00 50%, #14120f);
+  --color-yellow-950: color-mix(in oklab, #c98a00 32%, #14120f);
+  --color-green-50: var(--color-primary-50);
+  --color-green-100: var(--color-primary-100);
+  --color-green-200: var(--color-primary-200);
+  --color-green-300: var(--color-primary-300);
+  --color-green-400: var(--color-primary-400);
+  --color-green-500: var(--color-primary-500);
+  --color-green-600: var(--color-primary-600);
+  --color-green-700: var(--color-primary-700);
+  --color-green-800: var(--color-primary-800);
+  --color-green-900: var(--color-primary-900);
+  --color-green-950: var(--color-primary-950);
+  --color-lime-50: var(--color-primary-50);
+  --color-lime-100: var(--color-primary-100);
+  --color-lime-200: var(--color-primary-200);
+  --color-lime-300: var(--color-primary-300);
+  --color-lime-400: var(--color-primary-400);
+  --color-lime-500: var(--color-primary-500);
+  --color-lime-600: var(--color-primary-600);
+  --color-lime-700: var(--color-primary-700);
+  --color-lime-800: var(--color-primary-800);
+  --color-lime-900: var(--color-primary-900);
+  --color-lime-950: var(--color-primary-950);
+  --color-emerald-50: var(--color-primary-50);
+  --color-emerald-100: var(--color-primary-100);
+  --color-emerald-200: var(--color-primary-200);
+  --color-emerald-300: var(--color-primary-300);
+  --color-emerald-400: var(--color-primary-400);
+  --color-emerald-500: var(--color-primary-500);
+  --color-emerald-600: var(--color-primary-600);
+  --color-emerald-700: var(--color-primary-700);
+  --color-emerald-800: var(--color-primary-800);
+  --color-emerald-900: var(--color-primary-900);
+  --color-emerald-950: var(--color-primary-950);
+  --color-teal-50: color-mix(in oklab, #2a7268 8%, #faf7f1);
+  --color-teal-100: color-mix(in oklab, #2a7268 16%, #faf7f1);
+  --color-teal-200: color-mix(in oklab, #2a7268 30%, #faf7f1);
+  --color-teal-300: color-mix(in oklab, #2a7268 48%, #faf7f1);
+  --color-teal-400: color-mix(in oklab, #2a7268 70%, #faf7f1);
+  --color-teal-500: #2a7268;
+  --color-teal-600: color-mix(in oklab, #2a7268 88%, #14120f);
+  --color-teal-700: color-mix(in oklab, #2a7268 76%, #14120f);
+  --color-teal-800: color-mix(in oklab, #2a7268 62%, #14120f);
+  --color-teal-900: color-mix(in oklab, #2a7268 50%, #14120f);
+  --color-teal-950: color-mix(in oklab, #2a7268 32%, #14120f);
+  --color-cyan-50: color-mix(in oklab, #2a7268 8%, #faf7f1);
+  --color-cyan-100: color-mix(in oklab, #2a7268 16%, #faf7f1);
+  --color-cyan-200: color-mix(in oklab, #2a7268 30%, #faf7f1);
+  --color-cyan-300: color-mix(in oklab, #2a7268 48%, #faf7f1);
+  --color-cyan-400: color-mix(in oklab, #2a7268 70%, #faf7f1);
+  --color-cyan-500: #2a7268;
+  --color-cyan-600: color-mix(in oklab, #2a7268 88%, #14120f);
+  --color-cyan-700: color-mix(in oklab, #2a7268 76%, #14120f);
+  --color-cyan-800: color-mix(in oklab, #2a7268 62%, #14120f);
+  --color-cyan-900: color-mix(in oklab, #2a7268 50%, #14120f);
+  --color-cyan-950: color-mix(in oklab, #2a7268 32%, #14120f);
+  --color-sky-50: color-mix(in oklab, #2f6b8f 8%, #faf7f1);
+  --color-sky-100: color-mix(in oklab, #2f6b8f 16%, #faf7f1);
+  --color-sky-200: color-mix(in oklab, #2f6b8f 30%, #faf7f1);
+  --color-sky-300: color-mix(in oklab, #2f6b8f 48%, #faf7f1);
+  --color-sky-400: color-mix(in oklab, #2f6b8f 70%, #faf7f1);
+  --color-sky-500: #2f6b8f;
+  --color-sky-600: color-mix(in oklab, #2f6b8f 88%, #14120f);
+  --color-sky-700: color-mix(in oklab, #2f6b8f 76%, #14120f);
+  --color-sky-800: color-mix(in oklab, #2f6b8f 62%, #14120f);
+  --color-sky-900: color-mix(in oklab, #2f6b8f 50%, #14120f);
+  --color-sky-950: color-mix(in oklab, #2f6b8f 32%, #14120f);
+  --color-blue-50: color-mix(in oklab, #2f6b8f 8%, #faf7f1);
+  --color-blue-100: color-mix(in oklab, #2f6b8f 16%, #faf7f1);
+  --color-blue-200: color-mix(in oklab, #2f6b8f 30%, #faf7f1);
+  --color-blue-300: color-mix(in oklab, #2f6b8f 48%, #faf7f1);
+  --color-blue-400: color-mix(in oklab, #2f6b8f 70%, #faf7f1);
+  --color-blue-500: #2f6b8f;
+  --color-blue-600: color-mix(in oklab, #2f6b8f 88%, #14120f);
+  --color-blue-700: color-mix(in oklab, #2f6b8f 76%, #14120f);
+  --color-blue-800: color-mix(in oklab, #2f6b8f 62%, #14120f);
+  --color-blue-900: color-mix(in oklab, #2f6b8f 50%, #14120f);
+  --color-blue-950: color-mix(in oklab, #2f6b8f 32%, #14120f);
+  --color-indigo-50: color-mix(in oklab, #6b4f7a 8%, #faf7f1);
+  --color-indigo-100: color-mix(in oklab, #6b4f7a 16%, #faf7f1);
+  --color-indigo-200: color-mix(in oklab, #6b4f7a 30%, #faf7f1);
+  --color-indigo-300: color-mix(in oklab, #6b4f7a 48%, #faf7f1);
+  --color-indigo-400: color-mix(in oklab, #6b4f7a 70%, #faf7f1);
+  --color-indigo-500: #6b4f7a;
+  --color-indigo-600: color-mix(in oklab, #6b4f7a 88%, #14120f);
+  --color-indigo-700: color-mix(in oklab, #6b4f7a 76%, #14120f);
+  --color-indigo-800: color-mix(in oklab, #6b4f7a 62%, #14120f);
+  --color-indigo-900: color-mix(in oklab, #6b4f7a 50%, #14120f);
+  --color-indigo-950: color-mix(in oklab, #6b4f7a 32%, #14120f);
+  --color-violet-50: color-mix(in oklab, #6b4f7a 8%, #faf7f1);
+  --color-violet-100: color-mix(in oklab, #6b4f7a 16%, #faf7f1);
+  --color-violet-200: color-mix(in oklab, #6b4f7a 30%, #faf7f1);
+  --color-violet-300: color-mix(in oklab, #6b4f7a 48%, #faf7f1);
+  --color-violet-400: color-mix(in oklab, #6b4f7a 70%, #faf7f1);
+  --color-violet-500: #6b4f7a;
+  --color-violet-600: color-mix(in oklab, #6b4f7a 88%, #14120f);
+  --color-violet-700: color-mix(in oklab, #6b4f7a 76%, #14120f);
+  --color-violet-800: color-mix(in oklab, #6b4f7a 62%, #14120f);
+  --color-violet-900: color-mix(in oklab, #6b4f7a 50%, #14120f);
+  --color-violet-950: color-mix(in oklab, #6b4f7a 32%, #14120f);
+  --color-purple-50: color-mix(in oklab, #6b4f7a 8%, #faf7f1);
+  --color-purple-100: color-mix(in oklab, #6b4f7a 16%, #faf7f1);
+  --color-purple-200: color-mix(in oklab, #6b4f7a 30%, #faf7f1);
+  --color-purple-300: color-mix(in oklab, #6b4f7a 48%, #faf7f1);
+  --color-purple-400: color-mix(in oklab, #6b4f7a 70%, #faf7f1);
+  --color-purple-500: #6b4f7a;
+  --color-purple-600: color-mix(in oklab, #6b4f7a 88%, #14120f);
+  --color-purple-700: color-mix(in oklab, #6b4f7a 76%, #14120f);
+  --color-purple-800: color-mix(in oklab, #6b4f7a 62%, #14120f);
+  --color-purple-900: color-mix(in oklab, #6b4f7a 50%, #14120f);
+  --color-purple-950: color-mix(in oklab, #6b4f7a 32%, #14120f);
+  --color-fuchsia-50: color-mix(in oklab, #6b4f7a 8%, #faf7f1);
+  --color-fuchsia-100: color-mix(in oklab, #6b4f7a 16%, #faf7f1);
+  --color-fuchsia-200: color-mix(in oklab, #6b4f7a 30%, #faf7f1);
+  --color-fuchsia-300: color-mix(in oklab, #6b4f7a 48%, #faf7f1);
+  --color-fuchsia-400: color-mix(in oklab, #6b4f7a 70%, #faf7f1);
+  --color-fuchsia-500: #6b4f7a;
+  --color-fuchsia-600: color-mix(in oklab, #6b4f7a 88%, #14120f);
+  --color-fuchsia-700: color-mix(in oklab, #6b4f7a 76%, #14120f);
+  --color-fuchsia-800: color-mix(in oklab, #6b4f7a 62%, #14120f);
+  --color-fuchsia-900: color-mix(in oklab, #6b4f7a 50%, #14120f);
+  --color-fuchsia-950: color-mix(in oklab, #6b4f7a 32%, #14120f);
+}
+
+
+/* INERT IN TALIM ERP: it never sets `data-brand` (one talim module, the
+   default green at :root), so none of these ramps apply. */
+/* ── Module brands ────────────────────────────────────────────────────────
+   One ramp per module, authored in OKLCH so every brand shares the SAME
+   lightness and chroma at each step and differs only in hue.
+
+   The previous construction mixed a per-brand hex toward ink by a fixed
+   percentage, which is not perceptually uniform: identical maths put green at
+   L 0.48 / C 0.086 and indigo at L 0.43 / C 0.109, so green read clean and
+   rust read muddy. Fixing L and C per step makes every module as legible as
+   the best one instead of as the average one.
+
+   The three steps that carry contrast are tuned, not guessed: 700 fills the
+   light primary button and colours links, 800 paints the rail, 400 does both
+   jobs in dark mode. `data-brand` on <html> selects one; everything else on
+   screen is shared. A module with no brand falls back to :root (green). */
+[data-brand="green"] {
+  --color-primary-50: oklch(0.965 0.0232 257.46);
+  --color-primary-100: oklch(0.93 0.0473 257.46);
+  --color-primary-200: oklch(0.87 0.0835 257.46);
+  --color-primary-300: oklch(0.79 0.1178 257.46);
+  --color-primary-400: oklch(0.6688 0.1595 257.46);
+  --color-primary-500: #154F9C;
+  --color-primary-600: oklch(0.3902 0.1234 257.46);
+  --color-primary-700: oklch(0.3355 0.1057 257.46);
+  --color-primary-800: oklch(0.3082 0.0974 257.46);
+  --color-primary-900: oklch(0.2497 0.0788 257.46);
+  --color-primary-950: oklch(0.1795 0.0566 257.46);
+}
+[data-brand="teal"] {
+  --color-primary-50: oklch(0.965 0.02 200);
+  --color-primary-100: oklch(0.93 0.04 200);
+  --color-primary-200: oklch(0.87 0.07 200);
+  --color-primary-300: oklch(0.79 0.1 200);
+  --color-primary-400: oklch(0.7 0.12 200);
+  --color-primary-500: oklch(0.59 0.135 200);
+  --color-primary-600: oklch(0.5 0.13 200);
+  --color-primary-700: oklch(0.43 0.115 200);
+  --color-primary-800: oklch(0.395 0.1 200);
+  --color-primary-900: oklch(0.32 0.08 200);
+  --color-primary-950: oklch(0.23 0.055 200);
+}
+[data-brand="indigo"] {
+  --color-primary-50: oklch(0.965 0.02 271);
+  --color-primary-100: oklch(0.93 0.04 271);
+  --color-primary-200: oklch(0.87 0.07 271);
+  --color-primary-300: oklch(0.79 0.1 271);
+  --color-primary-400: oklch(0.7 0.12 271);
+  --color-primary-500: oklch(0.59 0.135 271);
+  --color-primary-600: oklch(0.5 0.13 271);
+  --color-primary-700: oklch(0.43 0.115 271);
+  --color-primary-800: oklch(0.395 0.1 271);
+  --color-primary-900: oklch(0.32 0.08 271);
+  --color-primary-950: oklch(0.23 0.055 271);
+}
+[data-brand="slate"] {
+  --color-primary-50: oklch(0.965 0.02 245);
+  --color-primary-100: oklch(0.93 0.04 245);
+  --color-primary-200: oklch(0.87 0.07 245);
+  --color-primary-300: oklch(0.79 0.1 245);
+  --color-primary-400: oklch(0.7 0.12 245);
+  --color-primary-500: oklch(0.59 0.135 245);
+  --color-primary-600: oklch(0.5 0.13 245);
+  --color-primary-700: oklch(0.43 0.115 245);
+  --color-primary-800: oklch(0.395 0.1 245);
+  --color-primary-900: oklch(0.32 0.08 245);
+  --color-primary-950: oklch(0.23 0.055 245);
+}
+[data-brand="plum"] {
+  --color-primary-50: oklch(0.965 0.02 310);
+  --color-primary-100: oklch(0.93 0.04 310);
+  --color-primary-200: oklch(0.87 0.07 310);
+  --color-primary-300: oklch(0.79 0.1 310);
+  --color-primary-400: oklch(0.7 0.12 310);
+  --color-primary-500: oklch(0.59 0.135 310);
+  --color-primary-600: oklch(0.5 0.13 310);
+  --color-primary-700: oklch(0.43 0.115 310);
+  --color-primary-800: oklch(0.395 0.1 310);
+  --color-primary-900: oklch(0.32 0.08 310);
+  --color-primary-950: oklch(0.23 0.055 310);
+}
+[data-brand="wine"] {
+  --color-primary-50: oklch(0.965 0.02 355);
+  --color-primary-100: oklch(0.93 0.04 355);
+  --color-primary-200: oklch(0.87 0.07 355);
+  --color-primary-300: oklch(0.79 0.1 355);
+  --color-primary-400: oklch(0.7 0.12 355);
+  --color-primary-500: oklch(0.59 0.135 355);
+  --color-primary-600: oklch(0.5 0.13 355);
+  --color-primary-700: oklch(0.43 0.115 355);
+  --color-primary-800: oklch(0.395 0.1 355);
+  --color-primary-900: oklch(0.32 0.08 355);
+  --color-primary-950: oklch(0.23 0.055 355);
+}
+[data-brand="rust"] {
+  --color-primary-50: oklch(0.965 0.02 44);
+  --color-primary-100: oklch(0.93 0.04 44);
+  --color-primary-200: oklch(0.87 0.07 44);
+  --color-primary-300: oklch(0.79 0.1 44);
+  --color-primary-400: oklch(0.7 0.12 44);
+  --color-primary-500: oklch(0.59 0.135 44);
+  --color-primary-600: oklch(0.5 0.13 44);
+  --color-primary-700: oklch(0.43 0.115 44);
+  --color-primary-800: oklch(0.395 0.1 44);
+  --color-primary-900: oklch(0.32 0.08 44);
+  --color-primary-950: oklch(0.23 0.055 44);
+}
+[data-brand="clay"] {
+  --color-primary-50: oklch(0.965 0.02 85);
+  --color-primary-100: oklch(0.93 0.04 85);
+  --color-primary-200: oklch(0.87 0.07 85);
+  --color-primary-300: oklch(0.79 0.1 85);
+  --color-primary-400: oklch(0.7 0.12 85);
+  --color-primary-500: oklch(0.59 0.135 85);
+  --color-primary-600: oklch(0.5 0.13 85);
+  --color-primary-700: oklch(0.43 0.115 85);
+  --color-primary-800: oklch(0.395 0.1 85);
+  --color-primary-900: oklch(0.32 0.08 85);
+  --color-primary-950: oklch(0.23 0.055 85);
+}
+[data-brand="olive"] {
+  --color-primary-50: oklch(0.965 0.02 120);
+  --color-primary-100: oklch(0.93 0.04 120);
+  --color-primary-200: oklch(0.87 0.07 120);
+  --color-primary-300: oklch(0.79 0.1 120);
+  --color-primary-400: oklch(0.7 0.12 120);
+  --color-primary-500: oklch(0.59 0.135 120);
+  --color-primary-600: oklch(0.5 0.13 120);
+  --color-primary-700: oklch(0.43 0.115 120);
+  --color-primary-800: oklch(0.395 0.1 120);
+  --color-primary-900: oklch(0.32 0.08 120);
+  --color-primary-950: oklch(0.23 0.055 120);
+}
+[data-brand="ink"] {
+  --color-primary-50: oklch(0.965 0.012 70);
+  --color-primary-100: oklch(0.93 0.012 70);
+  --color-primary-200: oklch(0.87 0.012 70);
+  --color-primary-300: oklch(0.79 0.012 70);
+  --color-primary-400: oklch(0.7 0.012 70);
+  --color-primary-500: oklch(0.59 0.012 70);
+  --color-primary-600: oklch(0.5 0.012 70);
+  --color-primary-700: oklch(0.43 0.012 70);
+  --color-primary-800: oklch(0.395 0.012 70);
+  --color-primary-900: oklch(0.32 0.012 70);
+  --color-primary-950: oklch(0.23 0.012 70);
+}
+
+/* ── Brand-derived aliases ────────────────────────────────────────────────
+   These MUST be redeclared on the branded element, not only at :root.
+   A custom property resolves its var() references at the element where it is
+   DECLARED, then inherits the resolved value — so `--color-emerald-500:
+   var(--color-primary-500)` declared at :root bakes in the default brand and
+   a later `[data-brand="rust"]` cannot change it. That is why the rail went
+   rust while every primary button stayed green: the rail reads
+   --color-primary-900 directly, the button reaches it through this alias.
+
+   Declaring them on `[data-brand]` — the same element that sets the ramp —
+   makes them resolve against that module's colour. The :root copies above stay
+   as the fallback for pages outside a module shell (login, error). */
+[data-brand] {
+  --color-green-50: var(--color-primary-50);
+  --color-green-100: var(--color-primary-100);
+  --color-green-200: var(--color-primary-200);
+  --color-green-300: var(--color-primary-300);
+  --color-green-400: var(--color-primary-400);
+  --color-green-500: var(--color-primary-500);
+  --color-green-600: var(--color-primary-600);
+  --color-green-700: var(--color-primary-700);
+  --color-green-800: var(--color-primary-800);
+  --color-green-900: var(--color-primary-900);
+  --color-green-950: var(--color-primary-950);
+  --color-lime-50: var(--color-primary-50);
+  --color-lime-100: var(--color-primary-100);
+  --color-lime-200: var(--color-primary-200);
+  --color-lime-300: var(--color-primary-300);
+  --color-lime-400: var(--color-primary-400);
+  --color-lime-500: var(--color-primary-500);
+  --color-lime-600: var(--color-primary-600);
+  --color-lime-700: var(--color-primary-700);
+  --color-lime-800: var(--color-primary-800);
+  --color-lime-900: var(--color-primary-900);
+  --color-lime-950: var(--color-primary-950);
+  --color-emerald-50: var(--color-primary-50);
+  --color-emerald-100: var(--color-primary-100);
+  --color-emerald-200: var(--color-primary-200);
+  --color-emerald-300: var(--color-primary-300);
+  --color-emerald-400: var(--color-primary-400);
+  --color-emerald-500: var(--color-primary-500);
+  --color-emerald-600: var(--color-primary-600);
+  --color-emerald-700: var(--color-primary-700);
+  --color-emerald-800: var(--color-primary-800);
+  --color-emerald-900: var(--color-primary-900);
+  --color-emerald-950: var(--color-primary-950);
+}
+
+/* Two radius utilities carry literal values Tailwind does not route through a
+   variable, so the scale above cannot reach either: `rounded-full`
+   (`calc(infinity * 1px)`) and the bare legacy `rounded` alias (`0.25rem`).
+   Squaring them here is what turns severity dots into printed marks and stops
+   badges, icon buttons and skeletons being the only round things on a sheet of
+   squares. */
+:root .rounded-full,
+:root .rounded { border-radius: 0; }
+
+/* The exceptions: round where the circle IS the meaning. Everything else stays
+   square, but three shapes are affordances rather than style:
+
+   - A radio is a circle so it can be told from a checkbox. Squared, "pick one"
+     and "pick any" became the same control (the workflow editor's owner toggle
+     read as two checkboxes).
+   - A switch is a capsule so it reads as a slider with two ends, not a button.
+   - A person is framed in a circle; a square portrait on a record reads as an
+     ID-card scan. `.ledger-round` is the opt-in for avatars and other
+     people-marks, since nothing else in the markup identifies them.
+
+   Severity marks are deliberately NOT here: filled / half / hollow squares are
+   the printed-mark system, and their rank survives only while all share the
+   one shape. Placed after the squaring rule at equal-or-higher specificity so
+   it wins without !important. */
+:root [role="radio"][data-slot="base"],
+:root [role="radio"] [data-slot="indicator"],
+:root [role="radio"] [data-slot="indicator"]::after,
+:root [role="switch"][data-slot="base"],
+:root [role="switch"] [data-slot="thumb"],
+:root .ledger-round { border-radius: 9999px; }
+
+/* The GalleryBlock editor's live preview is not a Ledger surface — it renders
+   what Publish actually produces on Public Web's own `/media` page, whose
+   pill-shaped tabs and portrait cards are the visual contract being checked.
+   Squaring them here would make the preview lie about what publishing does.
+   Scoped to the preview's own test id (not `.ledger-round`, which is the
+   people-marks opt-in) so no other surface is affected. */
+/* INERT IN TALIM: no gallery-block-preview here (talim Public Web). */
+:root [data-testid="gallery-block-preview"] .rounded-full { border-radius: 9999px; }
+
+/* Focus colour is a system decision, not a per-component one.
+   Thirteen call sites across the app pin it with `focus-visible:outline-primary-600`
+   or `focus-visible:ring-primary-500`, neither of which can flip with the
+   scheme — and a 600-step ring on the dark sheet measured under the 3:1 floor.
+   Rather than edit those thirteen and every future one, the colour is
+   centralised here; call sites still choose whether they draw a ring at all. */
+:root *:focus-visible {
+  outline-color: var(--ledger-focus);
+  --tw-ring-color: var(--ledger-focus);
+}
+
+/* Depth is rule weight, so a Tailwind shadow reads as a different design
+   leaking in. Components that draw their own keep it (overlays, above).
+
+   `xl` and `2xl` are on this list for the same reason as the rest, and they
+   matter more: they are the steps a hand-rolled overlay reaches for, so they
+   were the one weight of Tailwind depth still landing on this surface. An
+   overlay that needs to lift uses `.ledger-overlay` below — one overlay
+   depth in the system, not two. */
+:root .shadow-sm,
+:root .shadow,
+:root .shadow-md,
+:root .shadow-lg,
+:root .shadow-xl,
+:root .shadow-2xl,
+:root .hover\:shadow-md:hover { box-shadow: none; }
+
+/* The one sanctioned lift. The single overlay shadow the system allows, so
+   every floating surface sits at the same height off the sheet. */
+.ledger-overlay { box-shadow: 0 24px 48px -12px rgb(20 18 15 / 0.38); }
+
+/* INERT IN TALIM: `.module-tile` / `.tile-arrow` belong to sadaqa's hub grid,
+   which talim does not have (guard: tests/unit/ledger-theme.test.ts). */
+/* ── Module tile ──────────────────────────────────────────────────────────
+   The home grid's one authored moment.
+
+   Hover is the module's OWN colour, not a neutral step. `hover:bg-surface-50`
+   tints a white sheet toward the desk, so pointing at a card made it recede —
+   exactly backwards, and the same grey for all nine modules, which is what
+   made a page of nine identities read as monotonous. `color-mix` against the
+   sheet keeps one declaration correct in both schemes: on paper it is a
+   whisper of the hue over white, on the dark sheet a whisper over near-black.
+
+   Four properties move together on one ease-out so it reads as a single
+   gesture rather than four effects: the identity mark widens, the sheet takes
+   the hue, the hairline picks up the brand, and the arrow travels. */
+.module-tile {
+  --tile-mark: 3px;
+  border-left-width: var(--tile-mark);
+  padding-left: calc(1.25rem - (var(--tile-mark) - 1px));
+  transition:
+    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-left-width 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    padding-left 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.module-tile:hover,
+.module-tile:focus-within {
+  --tile-mark: 6px;
+  background-color: color-mix(in oklab, var(--color-primary-500) 7%, var(--ledger-sheet));
+  border-color: color-mix(in oklab, var(--color-primary-500) 28%, var(--ledger-rule));
+  border-left-color: var(--color-primary-600);
+}
+.module-tile:focus-within {
+  outline: 2px solid var(--ledger-focus);
+  outline-offset: 2px;
+}
+/* The arrow is part of the same gesture, so it shares the curve and duration
+   rather than running on Tailwind's default 200ms linear-ish easing. */
+.module-tile .tile-arrow {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.module-tile:hover .tile-arrow,
+.module-tile:focus-within .tile-arrow {
+  transform: translateX(3px);
+  color: var(--color-primary-600);
+}
+/* A shortcut inside a branded tile answers to that module, so its hover is the
+   module's colour too. Without this the chips were the one part of the tile
+   that stayed neutral grey while everything around them took the hue. */
+.module-tile .ledger-chip:hover {
+  border-color: var(--color-primary-600);
+  color: var(--color-primary-700);
+}
+@media (prefers-reduced-motion: reduce) {
+  .module-tile,
+  .module-tile .tile-arrow { transition: none; }
+  .module-tile:hover .tile-arrow,
+  .module-tile:focus-within .tile-arrow { transform: none; }
+}
+
+/* INERT IN TALIM: `.app-card`, `.app-page-head`, `.app-empty` and
+   `.app-filterbar` are sadaqa's class hooks. Sadaqa's App* components render
+   through the Ledger* components instead and carry none of these names. */
+/* ── Shared chrome ────────────────────────────────────────────────────────
+   AppCard, AppPageHeader, AppEmptyState and AppFilterBar are mounted 66 times
+   across the 18 HR pages. They are restyled here, through class hooks on the
+   components, rather than by rewriting those pages — so the whole module
+   converts at once and the components stay untouched for every other module.
+
+   This is the same bargain as the token block: one selector, module-wide
+   effect, and a rollout that is an attribute rather than a sweep. */
+
+/* A sheet on the desk. Shape comes from white-on-paper and a hairline, NOT
+   from a heavy top rule: the page head already draws a 3px rule a few
+   millimetres above, and two heavy horizontals that close together read as a
+   mistake rather than a hierarchy. The heavy rule belongs to the masthead and
+   to section heads; a card is a peer, not a section. */
+:root .app-card {
+  background-color: var(--ledger-sheet);
+  border-color: var(--ledger-rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root .app-card-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--color-surface-500);
+}
+
+/* The masthead. AppPageHeader set its h1 at text-xl while stat figures ran at
+   text-3xl, so every page was quieter than the numbers on it; condensed lets
+   the title run at 34px and still take less width than the old 20px one. */
+:root .app-page-head {
+  align-items: flex-end;
+  border-bottom: 3px solid var(--ledger-ink);
+  padding-bottom: 0.75rem;
+}
+:root .app-page-head-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.125rem;
+  line-height: 1.02;
+  letter-spacing: 0.004em;
+  text-transform: uppercase;
+}
+
+/* An empty state is a statement, not a poster. The stock one spends ~200px and
+   a 64px icon tile to say "nothing here" — on screens whose most common real
+   state is exactly that. No tile, one line — but centred, so the line sits in
+   the card rather than clinging to its left edge. Kept in step with
+   AppEmptyState.vue, which authors the same alignment; the two disagreeing is
+   what produced the earlier layout bug. */
+:root .app-empty {
+  align-items: center;
+  padding-block: 1.25rem;
+  /* Same inline inset as a table cell (Nuxt UI's td px-4), so an empty statement inside a
+     DataTable sits on the column text edge instead of the table's border. */
+  padding-inline: 1rem;
+}
+:root .app-empty-icon { display: none; }
+:root .app-empty p { text-align: center; }
+:root .app-empty-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--color-surface-600);
+}
+
+:root .app-filterbar {
+  background-color: var(--ledger-sheet);
+  border-bottom-color: var(--ledger-rule);
+}
+
+/* TALIM: talim keeps its own shell (AppShell / AppSidebar / AppTopbar) but
+   wears this skin — AppSidebar carries `.app-rail` and `.nav-item`, AppTopbar
+   `.app-topbar` — so the two products share the green rail. The rail stays on
+   the default green ramp: talim never sets data-brand. */
+/* ── The rail ─────────────────────────────────────────────────────────────
+   The board, and the ONE thing that differs per module. Everything to the
+   right of it — paper, ink, rules, accents, type — is identical in every
+   module; the rail and the primary actions carry the module's identity. A deep
+   coloured rail against a paper desk is the strongest single move the
+   reference surfaces make, and it is what stops dark mode reading as one
+   undifferentiated black field: the sheet has something to sit against in both
+   schemes rather than only in light.
+
+   The nav's own utilities assume a light panel, so the states are restated
+   here at `:root .app-rail x` specificity. Everything is a white
+   mix on the green so one background value drives the whole component. */
+:root .app-rail {
+  /* Talim: the rail is the brand colour itself (primary-500 = #154F9C), so the
+     white logo reads on it. Not a deeper step: the rail must be the brand. */
+  background-color: var(--color-primary-500);
+  border-right-color: rgb(0 0 0 / 0.28);
+  /* Set here and inherited down. The child rules below say `color: inherit`,
+     so without this they inherit <body>'s ink instead — which is how the
+     module name came out near-black on a dark coloured rail. */
+  color: var(--color-primary-50);
+}
+:root .app-rail > div,
+:root .app-rail nav > div,
+:root .app-rail > div:last-child {
+  border-color: rgb(255 255 255 / 0.12);
+}
+:root .app-rail a,
+:root .app-rail button {
+  color: color-mix(in oklab, var(--color-primary-50) 74%, transparent);
+}
+:root .app-rail a:hover,
+:root .app-rail button:hover {
+  background-color: rgb(255 255 255 / 0.07);
+  color: var(--color-primary-50);
+}
+/* Active nav item: a filled block, the same "you are here" the filter chips
+   use. The stock tinted pill cannot work on a saturated ground. */
+:root .app-rail a.router-link-active,
+:root .app-rail .nav-item[class*="bg-primary-50"],
+:root .app-rail .nav-item[class*="bg-primary-950"] {
+  background-color: rgb(255 255 255 / 0.13);
+  color: var(--color-primary-50);
+}
+:root .app-rail span,
+:root .app-rail i { color: inherit; }
+/* Group labels ("PEOPLE", "OPERATIONS") sit back but stay legible on green. */
+:root .app-rail nav > div:not([class*="bg-"]) {
+  color: color-mix(in oklab, var(--color-primary-50) 58%, transparent);
+}
+:root .app-rail .nav-item:focus-visible {
+  outline-color: var(--color-primary-200);
+}
+
+/* The topbar belongs to the desk, not to the rail, so content reads as one
+   continuous sheet running under it. */
+:root .app-topbar {
+  background-color: color-mix(in oklab, var(--ledger-desk) 88%, transparent);
+  border-bottom-color: var(--ledger-rule);
+}
+
+/* On a phone the rail is folded away behind the menu button, so the topbar
+   carries the module's green instead: the same 800 ground and white mixes as
+   the rail, the page title in the display face, and the page's one main action
+   (the "+", docked by AppActionBar) as a 44px tinted square. */
+@media (max-width: 767.98px) {
+  :root .app-topbar {
+    background-color: var(--color-primary-800);
+    border-bottom-color: rgb(0 0 0 / 0.28);
+    color: var(--color-primary-50);
+  }
+  :root .app-topbar h1 {
+    color: var(--color-primary-50);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  :root .app-topbar a,
+  :root .app-topbar button {
+    color: color-mix(in oklab, var(--color-primary-50) 82%, transparent);
+  }
+  :root .app-topbar a:hover,
+  :root .app-topbar button:hover {
+    background-color: rgb(255 255 255 / 0.07);
+    color: var(--color-primary-50);
+  }
+  :root .app-topbar .topbar-action {
+    width: 2.75rem;
+    height: 2.75rem;
+    justify-content: center;
+    background-color: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+  :root .app-topbar .topbar-action:hover {
+    background-color: rgb(255 255 255 / 0.22);
+  }
+  :root .app-topbar :focus-visible {
+    outline-color: var(--color-primary-200);
+  }
+}
+
+/* ── Voices ───────────────────────────────────────────────────────────────
+   Three jobs, two families. Barlow Condensed carries headings, labels and
+   figures; Barlow carries prose and controls. There is deliberately no third
+   mono family: tabular figures give data its alignment without dressing an HR
+   module up as a terminal. */
+
+/* Small-caps micro-label. The tracking is not decoration — condensed uppercase
+   at 11px closes up badly without it, and 11px is where this label sits
+   everywhere on the surface. */
+.ledger-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  line-height: 1.18;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+/* Headings. Uppercase, near-solid leading, so a two-line heading reads as one
+   block rather than two rows. */
+.ledger-head {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.004em;
+  text-transform: uppercase;
+}
+
+/* Figures. Condensed at large sizes is the whole trick: a 44px condensed
+   number takes less width than a 30px grotesque one and still dominates,
+   which is how a band fits four metrics without shrinking any of them. */
+.ledger-figure {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-num { font-variant-numeric: tabular-nums; }
+
+/* Named classes rather than arbitrary Tailwind values, because
+   `text-[var(--x)]` is ambiguous between colour and size — and the ink/mark
+   split means these can never be the same value as the fills. */
+.ledger-ink-flash { color: var(--ledger-flash-ink); }
+.ledger-ink-alert { color: var(--ledger-alert-ink); }
+.ledger-bar-flash { background-color: var(--ledger-flash); }
+.ledger-bar-alert { background-color: var(--ledger-alert); }
+
+/* ── Rules ────────────────────────────────────────────────────────────────
+   The load-bearing structure, and why this surface needs almost no
+   containers. Three weights, three meanings: 3px opens the document, 2px opens
+   a section, 1px separates peers. Borrowing a weight for emphasis is what
+   collapses the system. */
+.rule-doc { border-bottom: 3px solid var(--ledger-ink); }
+.rule-section { border-bottom: 2px solid var(--ledger-ink); }
+.rule-hair { border-color: var(--ledger-rule); }
+
+/* ── Bands ────────────────────────────────────────────────────────────────
+   A row of ruled cells. The hairlines between cells are the grid's own
+   background showing through a 1px gap, NOT borders on the cells: borders
+   double up where cells wrap, and `divide-x` puts a line down the left of the
+   first cell of every new row. The gap technique is the only one that stays
+   correct at two, three and four columns without a breakpoint-specific fix. */
+.ledger-band {
+  display: grid;
+  gap: 1px;
+  background-color: var(--ledger-rule);
+  border-top: 3px solid var(--ledger-ink);
+}
+/* A band continuing the one above it, at lower rank. Repeating the heavy rule
+   would claim these figures are peers of the ones above. */
+.ledger-band-quiet {
+  border-top: 1px solid var(--ledger-rule);
+  border-bottom: 1px solid var(--ledger-rule);
+}
+.ledger-band-closed { border-bottom: 1px solid var(--ledger-rule); }
+
+/* A band that OPENS the page, sitting directly under the masthead.
+   `.ledger-band`'s 3px top rule exists to open a band that starts mid-page;
+   under a page head it is the second 3px ink rule within 20px, and this
+   system's own reading of that is unambiguous — two heavy rules that close
+   together read as a mistake, not a hierarchy. The masthead already opened
+   the document; the lead band just continues it. */
+.ledger-band-lead { border-top: 0; }
+
+.ledger-cell { background-color: var(--ledger-sheet); }
+
+/* Hover is the MODULE's colour, not a neutral step.
+   `--ledger-sheet-raised` is the taupe the desk is made of, so hovering a
+   white cell made it recede toward the background, and did it identically in
+   all nine modules — the same defect the home tiles had. `color-mix` against
+   the sheet keeps one declaration correct in both schemes, and `data-brand`
+   on the module shell means each module gets its own hue for free. */
+.ledger-cell-link {
+  transition:
+    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ledger-cell-link:hover {
+  background-color: color-mix(in oklab, var(--color-primary-500) 7%, var(--ledger-sheet));
+  box-shadow: inset 3px 0 0 var(--color-primary-600);
+}
+.ledger-cell-link:focus-visible {
+  outline: 2px solid var(--ledger-focus);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ledger-cell-link { transition: none; }
+}
+
+/* ── Chips ────────────────────────────────────────────────────────────────
+   Selected-by-fill rather than by tint: an ink-filled chip is the strongest
+   "you are here" this surface has and spends no colour to say it, which leaves
+   the severity palette free to mean only severity. Meets the WCAG 2.2 (2.5.8)
+   24px target floor at every size, and grows to 44px on coarse pointers. */
+.ledger-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.55rem;
+  min-height: 1.6rem;
+  border: 1px solid var(--ledger-rule-firm);
+  color: var(--ledger-chip-ink);
+  background-color: var(--ledger-sheet);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  line-height: 1.18;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+.ledger-chip:hover { border-color: var(--ledger-ink); color: var(--ledger-ink); }
+.ledger-chip:focus-visible {
+  outline: 2px solid var(--ledger-focus);
+  outline-offset: 2px;
+}
+.ledger-chip-on {
+  background-color: var(--ledger-ink);
+  border-color: var(--ledger-ink);
+  color: var(--ledger-desk);
+}
+.ledger-chip-on:hover { color: var(--ledger-desk); }
+
+/* A chip carrying prose rather than a label — an alert title, a record name.
+   Small-caps is a label voice: it is right for "PEOPLE" and wrong for
+   "Fire extinguisher service overdue", which stops being readable the moment
+   it is set in tracked uppercase. The variant exists so call sites stop
+   un-styling the chip inline with three competing utilities. */
+.ledger-chip-prose {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+@media (pointer: coarse) {
+  .ledger-chip { min-height: 2.75rem; padding-inline: 0.85rem; }
+}
+
+/* ── Marks ────────────────────────────────────────────────────────────────
+   Severity as a printed mark, not a coloured pill. Filled acts on you now,
+   half-filled soon, hollow is for the record. Shape carries the rank as well
+   as colour, so the ranking survives greyscale and colour vision deficiency. */
+.ledger-mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border: 1.5px solid currentColor;
+}
+.ledger-mark-critical { color: var(--ledger-alert); background: currentColor; }
+.ledger-mark-warning { color: var(--ledger-flash); background: linear-gradient(135deg, currentColor 0 50%, transparent 50%); }
+.ledger-mark-info { color: var(--ledger-rule-firm); background: transparent; }
+
+/* "Not established", borrowed wholesale from the references: a field with no
+   value is hatched, never blank. A blank cell reads as a rendering fault; a
+   hatched one reads as a fact about the data. */
+.ledger-hatch {
+  background-image: repeating-linear-gradient(-45deg, var(--ledger-rule-firm) 0 1.5px, transparent 1.5px 5px);
+}

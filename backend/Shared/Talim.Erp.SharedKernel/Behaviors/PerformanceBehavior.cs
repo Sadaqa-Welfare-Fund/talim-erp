@@ -1,0 +1,40 @@
+using System.Diagnostics;
+using Mediator;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Talim.Erp.SharedKernel.Behaviors;
+
+public sealed class PerformanceBehavior<TRequest, TResponse>(
+    ILogger<PerformanceBehavior<TRequest, TResponse>> logger,
+    IOptions<PerformanceBehaviorOptions> options) : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : class, IMessage
+{
+    private readonly ILogger<PerformanceBehavior<TRequest, TResponse>> _logger = logger;
+    private readonly long _slowRequestThresholdMs = options.Value.SlowRequestThresholdMs;
+
+    public async ValueTask<TResponse> Handle(TRequest request, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)
+    {
+        var stopwatch = Stopwatch.StartNew();
+
+        var response = await next(request, cancellationToken).ConfigureAwait(false);
+
+        stopwatch.Stop();
+
+        var elapsedMs = stopwatch.ElapsedMilliseconds;
+        if (elapsedMs >= _slowRequestThresholdMs)
+        {
+            _logger.LogWarning(
+                "Slow request {RequestName} executed in {ElapsedMilliseconds} ms (threshold {ThresholdMs} ms)",
+                typeof(TRequest).Name, elapsedMs, _slowRequestThresholdMs);
+        }
+        else
+        {
+            _logger.LogTrace("Request {RequestName} executed in {ElapsedMilliseconds} ms", typeof(TRequest).Name, elapsedMs);
+        }
+
+        return response;
+    }
+}
+
+

@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mediator.Abstractions" />
+    <!-- Source generator lives on the gateway so ONE aggregated Mediator sees the handlers of every
+         referenced module (Notifications/Identity/Partner) and routes cross-module commands. Modules
+         must NOT call AddMediator() themselves — that produces per-assembly dispatchers and a first-wins
+         IMediator (TryAdd) that only knows one module's handlers. Mirrors the sadaqa_erp gateway. -->
+    <PackageReference Include="Mediator.SourceGenerator">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <!-- Pin Microsoft.OpenApi to 2.8.0 to clear GHSA-v5pm-xwqc-g5wc (affects <= 2.7.4). -->
+    <PackageReference Include="Microsoft.OpenApi" />
+    <PackageReference Include="Microsoft.AspNetCore.OutputCaching.StackExchangeRedis" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="FastEndpoints.Swagger" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Serilog.Enrichers.Thread" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Yarp.ReverseProxy" />
+    <PackageReference Include="Microsoft.Extensions.ServiceDiscovery.Yarp" />
+    <PackageReference Include="WolverineFx" />
+    <!-- Wolverine 6 removed the runtime Roslyn compiler from core; this restores it for the default
+         TypeLoadMode.Dynamic (otherwise messaging fails to start). See the Wolverine 6 migration notes. -->
+    <PackageReference Include="WolverineFx.RuntimeCompilation" />
+    <PackageReference Include="WolverineFx.EntityFrameworkCore" />
+    <PackageReference Include="WolverineFx.Postgresql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Talim.Erp.ServiceDefaults\Talim.Erp.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Services\Talim.Erp.Notifications\Talim.Erp.Notifications.csproj" />
+    <ProjectReference Include="..\Services\Talim.Erp.Identity\Talim.Erp.Identity.csproj" />
+    <ProjectReference Include="..\Services\Talim.Erp.Srm\Talim.Erp.Srm.csproj" />
+    <ProjectReference Include="..\Shared\Talim.Erp.RealTime\Talim.Erp.RealTime.csproj" />
+    <ProjectReference Include="..\Shared\Talim.Erp.Identity.Abstractions\Talim.Erp.Identity.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>
+

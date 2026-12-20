@@ -1,0 +1,194 @@
+/* Copied from sadaqa_erp/frontends/erp-web/app/assets/css/ledger-ui.css @ be50a83a
+   (2026-09-29); sadaqa evolves it independently. */
+
+/* ── Ledger → Nuxt UI ─────────────────────────────────────────────────────
+   The Ledger adapter for Nuxt UI.
+
+   Ledger's own tokens (--ledger-desk / --ledger-sheet / --ledger-ink /
+   --ledger-rule) are defined against TAILWIND variables in ledger.css, and
+   the ~1100 lines that draw the surface — rules, marks, chips, bands,
+   hatching, the module tile — are plain CSS that stands apart from any
+   component library. Nuxt UI needs an ADAPTER: a short block re-pointing
+   its semantic tokens at those primitives.
+
+   This file is that adapter. It is short because Nuxt UI themes through a
+   handful of SEMANTIC tokens rather than thousands of per-component ones,
+   so a single declaration reaches every control instead of one declaration
+   per control.
+
+   The rule from ledger.css carries over unchanged: set the primitive, never
+   the per-component variable. If a control looks wrong, the fix belongs in
+   this block. */
+
+/* Nuxt UI's own layer, imported after Tailwind. */
+@import "@nuxt/ui";
+
+@layer theme {
+  :root,
+  :host {
+    /* EVERYTHING IS SQUARE. One declaration themes every component radius,
+       replacing the per-component exceptions a hand-rolled system would
+       otherwise need for pills and circles. */
+    --ui-radius: 0rem;
+
+    /* Content column. Ledger runs a 72rem measure, widening at 2xl. */
+    --ui-container: 72rem;
+  }
+
+  /* ── Light: sheets on a desk ───────────────────────────────────────────
+     The value step between desk and sheet is what gives a panel shape
+     without a shadow or a radius to give it one, so `bg` is the white
+     SHEET and `bg-muted` is the deeper paper DESK — not the other way
+     round, which is the arrangement most systems assume. */
+  .light,
+  :root,
+  :host {
+    --ui-bg: var(--ledger-sheet);
+    --ui-bg-muted: var(--ledger-desk);
+    --ui-bg-elevated: var(--ledger-sheet-raised);
+    --ui-bg-accented: var(--ledger-sheet-raised);
+    --ui-bg-inverted: var(--ledger-ink);
+
+    --ui-text-dimmed: var(--color-surface-400);
+    --ui-text-muted: var(--color-surface-500);
+    --ui-text-toned: var(--color-surface-600);
+    --ui-text: var(--color-surface-700);
+    --ui-text-highlighted: var(--ledger-ink);
+    --ui-text-inverted: var(--ledger-sheet);
+
+    /* Three rule weights carry structure (3px opens the document, 2px opens a
+       section, 1px separates peers). Only the hairline is a component border;
+       the heavier two are drawn by .rule-doc / .rule-section, never by a
+       control deciding for itself. */
+    --ui-border: var(--ledger-rule);
+    --ui-border-muted: var(--ledger-rule);
+    --ui-border-accented: var(--ledger-rule-firm);
+    --ui-border-inverted: var(--ledger-ink);
+  }
+
+  .dark {
+    --ui-bg: var(--ledger-sheet);
+    --ui-bg-muted: var(--ledger-desk);
+    --ui-bg-elevated: var(--ledger-sheet-raised);
+    --ui-bg-accented: var(--ledger-sheet-raised);
+    --ui-bg-inverted: var(--ledger-ink);
+
+    --ui-text-dimmed: var(--color-surface-500);
+    --ui-text-muted: var(--color-surface-400);
+    --ui-text-toned: var(--color-surface-300);
+    --ui-text: var(--color-surface-200);
+    --ui-text-highlighted: var(--ledger-ink);
+    --ui-text-inverted: var(--ledger-sheet);
+
+    --ui-border: var(--ledger-rule);
+    --ui-border-muted: var(--ledger-rule);
+    --ui-border-accented: var(--ledger-rule-firm);
+    --ui-border-inverted: var(--ledger-ink);
+  }
+
+  /* ── Ramps ─────────────────────────────────────────────────────────────
+     Neutrals are WARM. A cool grey on white has no material; a warm grey on
+     off-white reads as stock, and it is the single largest contributor to the
+     surface feeling considered rather than generic. These map onto the same
+     --color-surface-* ramp ledger.css already defines, so there is one warm
+     neutral in the app rather than two that drift.
+
+     The primary ramp is the module's identity colour, selected by
+     `data-brand` on the module shell — so a module gets its colour by
+     declaring it once, and every control follows.
+
+     Nuxt UI's own runtime colors plugin ALSO re-declares these --ui-color-*
+     variables, from appConfig ui.colors (neutral → "slate" by default), in
+     a head style that may land before OR after this stylesheet. So the same
+     property has two authors and the cascade picks whichever is later. To
+     make the outcome order-independent, ledger.css's neutral/slate bridge
+     aliases that second author's input (--color-slate-* / --color-neutral-*)
+     onto the same surface ramp. This block and that bridge must stay in
+     agreement: one warm neutral, whichever declaration wins. */
+  :root,
+  :host {
+    --ui-color-neutral-50: var(--color-surface-50);
+    --ui-color-neutral-100: var(--color-surface-100);
+    --ui-color-neutral-200: var(--color-surface-200);
+    --ui-color-neutral-300: var(--color-surface-300);
+    --ui-color-neutral-400: var(--color-surface-400);
+    --ui-color-neutral-500: var(--color-surface-500);
+    --ui-color-neutral-600: var(--color-surface-600);
+    --ui-color-neutral-700: var(--color-surface-700);
+    --ui-color-neutral-800: var(--color-surface-800);
+    --ui-color-neutral-900: var(--color-surface-900);
+    --ui-color-neutral-950: var(--color-surface-950);
+
+    --ui-color-primary-50: var(--color-primary-50);
+    --ui-color-primary-100: var(--color-primary-100);
+    --ui-color-primary-200: var(--color-primary-200);
+    --ui-color-primary-300: var(--color-primary-300);
+    --ui-color-primary-400: var(--color-primary-400);
+    --ui-color-primary-500: var(--color-primary-500);
+    --ui-color-primary-600: var(--color-primary-600);
+    --ui-color-primary-700: var(--color-primary-700);
+    --ui-color-primary-800: var(--color-primary-800);
+    --ui-color-primary-900: var(--color-primary-900);
+    --ui-color-primary-950: var(--color-primary-950);
+
+    /* Severity keeps meaning ONLY severity, which is what lets the module
+       colour mean only identity. These are the ledger accents, not Tailwind's
+       stock red/amber/green. */
+    --ui-color-error-500: var(--ledger-alert);
+    --ui-color-error-600: var(--ledger-alert);
+    --ui-color-warning-500: var(--ledger-flash);
+    --ui-color-warning-600: var(--ledger-flash);
+    /* `success` resolves to the module's OWN primary, which is what makes a
+       success button, a check-mark icon and the primary action the same colour
+       on one screen instead of three greens. */
+    --ui-color-success-500: var(--color-primary-600);
+    --ui-color-success-600: var(--color-primary-700);
+
+    /* talim divergence: main.css re-declares these severity steps unlayered
+       (one author, whatever order the Nuxt UI colors plugin lands in), and
+       sadaqa's `info` is ledger.css's sky, not the rule colour below.
+
+       Ledger has no dedicated info accent — `info` is the quiet, for-the-record
+       end of the severity scale, so it takes the firm rule colour rather than
+       introducing a fourth hue the palette never agreed to. */
+    --ui-color-info-500: var(--ledger-rule-firm);
+    --ui-color-info-600: var(--ledger-rule-firm);
+  }
+}
+
+@layer base {
+  /* Focus is a system decision, not a per-component one, and it must flip with
+     the scheme: a 600-step ring measured under the 3:1 floor on the dark
+     sheet. Centralised here so call sites choose whether to draw a ring, never
+     what colour it is. */
+  :root *:focus-visible {
+    outline-color: var(--ledger-focus);
+    --tw-ring-color: var(--ledger-focus);
+  }
+
+  /* THERE ARE NO SHADOWS, with one exception: overlays. A menu that does not
+     lift off the sheet is ambiguous — this world stacks paper even though it
+     does not emboss it. Everything else gets its depth from the desk/sheet
+     value step and from rule weight. */
+  /* UProgress draws its track (role=progressbar) at its own content height and
+     pills both track and indicator with rounded-full. The Ledger bar is a rule,
+     not a capsule: the root carries the caller height class and the track fills
+     it, squared. Fixed here, once, for every progress bar. */
+  :root [role="progressbar"] {
+    height: 100%;
+    border-radius: 0;
+  }
+  :root [role="progressbar"] > [data-slot="indicator"] {
+    border-radius: 0;
+  }
+
+  :root .shadow-xs,
+  :root .shadow-sm,
+  :root .shadow,
+  :root .shadow-md,
+  :root .shadow-lg,
+  :root .shadow-xl,
+  :root .shadow-2xl {
+    box-shadow: none;
+  }
+}

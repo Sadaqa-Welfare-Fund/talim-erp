@@ -1,0 +1,49 @@
+<Solution>
+  <Folder Name="/Frontends/" />
+  <Folder Name="/Gateway/">
+    <Project Path="Talim.Erp.ApiGateway/Talim.Erp.ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="Services/Talim.Erp.Notifications/Talim.Erp.Notifications.csproj" />
+    <Project Path="Services/Talim.Erp.Identity/Talim.Erp.Identity.csproj" />
+    <Project Path="Services\Talim.Erp.Srm\Talim.Erp.Srm.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Talim.Erp.ApiContracts/Talim.Erp.ApiContracts.csproj" />
+    <Project Path="Shared/Talim.Erp.Notifications.Contracts/Talim.Erp.Notifications.Contracts.csproj" />
+    <Project Path="Shared/Talim.Erp.Pdf/Talim.Erp.Pdf.csproj" />
+    <Project Path="Shared/Talim.Erp.RealTime/Talim.Erp.RealTime.csproj" />
+    <Project Path="Shared/Talim.Erp.SharedKernel/Talim.Erp.SharedKernel.csproj" />
+    <Project Path="Shared/Talim.Erp.Identity.Abstractions/Talim.Erp.Identity.Abstractions.csproj" />
+    <Project Path="Shared/Talim.Erp.Web/Talim.Erp.Web.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/Talim.Erp.SharedKernel.UnitTests/Talim.Erp.SharedKernel.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.SharedKernel.IntegrationTests/Talim.Erp.SharedKernel.IntegrationTests.csproj" />
+    <Project Path="tests/Talim.Erp.Web.UnitTests/Talim.Erp.Web.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.Notifications.Domain.UnitTests/Talim.Erp.Notifications.Domain.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.Notifications.Application.UnitTests/Talim.Erp.Notifications.Application.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.Notifications.Infrastructure.IntegrationTests/Talim.Erp.Notifications.Infrastructure.IntegrationTests.csproj" />
+    <File Path="tests\pentest.md" />
+    <Project Path="tests/Talim.Erp.ApiGateway.UnitTests/Talim.Erp.ApiGateway.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.Foundation.IntegrationTests/Talim.Erp.Foundation.IntegrationTests.csproj" />
+    <Project Path="tests/Talim.Erp.Identity.Domain.UnitTests/Talim.Erp.Identity.Domain.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.Identity.Application.UnitTests/Talim.Erp.Identity.Application.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.Architecture.Tests/Talim.Erp.Architecture.Tests.csproj" />
+    <Project Path="tests/Talim.Erp.Identity.Infrastructure.IntegrationTests/Talim.Erp.Identity.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="tests/Talim.Erp.Srm.Domain.UnitTests/Talim.Erp.Srm.Domain.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.Srm.Application.UnitTests/Talim.Erp.Srm.Application.UnitTests.csproj" />
+    <Project Path="tests/Talim.Erp.Srm.Infrastructure.IntegrationTests/Talim.Erp.Srm.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="tests/Talim.Erp.Modules.IntegrationTests/Talim.Erp.Modules.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/_Host/">
+    <Project Path="Talim.Erp.AppHost/Talim.Erp.AppHost.csproj" />
+    <Project Path="Talim.Erp.ServiceDefaults/Talim.Erp.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/__SolutionItems/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+</Solution>

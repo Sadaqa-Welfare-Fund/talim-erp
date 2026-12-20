@@ -1,0 +1,57 @@
+using Ardalis.GuardClauses;
+using Talim.Erp.SharedKernel.Common;
+
+namespace Talim.Erp.Notifications.Domain.Aggregates;
+
+public sealed class NotificationTemplate : Entity, IAggregateRoot
+{
+    private NotificationTemplate()
+    {
+    }
+
+    private NotificationTemplate(string key, string subjectTemplate, string bodyTemplate, bool isHtml, DateTimeOffset nowUtc)
+    {
+        Id = Guid.NewGuid();
+        Key = key;
+        SubjectTemplate = subjectTemplate;
+        BodyTemplate = bodyTemplate;
+        IsHtml = isHtml;
+        CreatedUtc = nowUtc;
+        UpdatedUtc = nowUtc;
+    }
+
+    public string Key { get; private set; } = string.Empty;
+
+    public string SubjectTemplate { get; private set; } = string.Empty;
+
+    public string BodyTemplate { get; private set; } = string.Empty;
+
+    public bool IsHtml { get; private set; }
+        = true;
+
+    public DateTimeOffset CreatedUtc { get; private set; }
+
+    public DateTimeOffset UpdatedUtc { get; private set; }
+
+    public static NotificationTemplate Create(string key, string subjectTemplate, string bodyTemplate, bool isHtml, DateTimeOffset nowUtc)
+    {
+        Guard.Against.NullOrWhiteSpace(key, nameof(key));
+        Guard.Against.NullOrWhiteSpace(subjectTemplate, nameof(subjectTemplate));
+        Guard.Against.NullOrWhiteSpace(bodyTemplate, nameof(bodyTemplate));
+
+        return new NotificationTemplate(key.Trim(), subjectTemplate, bodyTemplate, isHtml, nowUtc);
+    }
+
+    public void UpdateContent(string subjectTemplate, string bodyTemplate, bool isHtml, DateTimeOffset nowUtc)
+    {
+        Guard.Against.NullOrWhiteSpace(subjectTemplate, nameof(subjectTemplate));
+        Guard.Against.NullOrWhiteSpace(bodyTemplate, nameof(bodyTemplate));
+
+        SubjectTemplate = subjectTemplate;
+        BodyTemplate = bodyTemplate;
+        IsHtml = isHtml;
+        UpdatedUtc = nowUtc;
+    }
+}
+
+

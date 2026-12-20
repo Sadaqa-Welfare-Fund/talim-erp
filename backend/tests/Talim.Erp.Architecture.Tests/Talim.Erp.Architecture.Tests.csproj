@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Security-patch pin: force Microsoft.AspNetCore.WebUtilities 10.0.15 over Resend's vulnerable transitive 8.0.20 (GHSA-x33c-w48q-qrgc). See Directory.Packages.props. -->
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Talim.Erp.SharedKernel\Talim.Erp.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Shared\Talim.Erp.Identity.Abstractions\Talim.Erp.Identity.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Services\Talim.Erp.Identity\Talim.Erp.Identity.csproj" />
+    <ProjectReference Include="..\..\Services\Talim.Erp.Notifications\Talim.Erp.Notifications.csproj" />
+    <ProjectReference Include="..\..\Services\Talim.Erp.Srm\Talim.Erp.Srm.csproj" />
+  </ItemGroup>
+
+</Project>
