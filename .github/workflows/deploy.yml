@@ -51,13 +51,13 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      # Built on the runner and pushed with docker, not `az acr build`: ACR Tasks needs
+      # listBuildSourceUploadUrl on the registry, which AcrPush does not carry.
       - name: Build + push gateway image
         run: |
-          az acr build \
-            --registry "$ACR_NAME" \
-            --image "$IMAGE_REPO:${{ github.sha }}" \
-            --file backend/Dockerfile \
-            backend
+          az acr login --name "$ACR_NAME"
+          docker build --file backend/Dockerfile --tag "$ACR_LOGIN_SERVER/$IMAGE_REPO:${{ github.sha }}" backend
+          docker push "$ACR_LOGIN_SERVER/$IMAGE_REPO:${{ github.sha }}"
 
       - name: Deploy via Bicep
         run: |
@@ -106,12 +106,9 @@ jobs:
 
       - name: Build + push frontend image
         run: |
-          az acr build \
-            --registry "$ACR_NAME" \
-            --image "$IMAGE_REPO:${{ github.sha }}" \
-            --file frontend/Dockerfile \
-            --build-arg GIT_SHA="${{ github.sha }}" \
-            frontend
+          az acr login --name "$ACR_NAME"
+          docker build --file frontend/Dockerfile --build-arg GIT_SHA="${{ github.sha }}" --tag "$ACR_LOGIN_SERVER/$IMAGE_REPO:${{ github.sha }}" frontend
+          docker push "$ACR_LOGIN_SERVER/$IMAGE_REPO:${{ github.sha }}"
 
       - name: Deploy via Bicep
         run: |
